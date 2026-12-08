@@ -1,4 +1,0 @@
-bb52331f17bb1f5d172ab5e5373945090e0221e3dc9765fd0d49a54054cb58cd  ../../screenshots/1-cover-final.png
-3cd88baa399e2e9337c0de358e195bc3a41483cfe0e70deee8ff1a0cef76eff9  ../../screenshots/2-shootout-rain.png
-0b947d0cec52c63ddc9a28e260fe86fb30a361de3d4523369d1c7779ea2e8bb6  ../../screenshots/3-cup-hub.png
-87acdcf37c084cc600e1976dceb67e879496283fec7a2ca3b160cf4cd591230e  ../../screenshots/4-trophy-final.png
