@@ -1,13 +1,14 @@
 // What happens in the seconds after the ball crosses the line: one
-// of three celebrations, a broadcast scorer banner in football
+// of four celebrations, a broadcast scorer banner in football
 // language, and a commentary line for the ticker. The world moves
 // the players and prices the style; the renderer draws the poses
-// named here and itemises the points beside the scorer.
+// named here, lights the lanterns and itemises the points.
 
 export const CELEBRATIONS = [
   { id: 'knee-slide', name: 'Knee slide' },
   { id: 'arms-wide', name: 'Arms-wide run' },
   { id: 'huddle', name: 'Team huddle' },
+  { id: 'lantern-lift', name: 'Lantern lift' },
 ];
 
 // The goal description the banner shows. A first-time finish and a keeper
@@ -20,9 +21,31 @@ export function describeGoal(shot) {
   return shot.zoneLabel;
 }
 
-// Rotates through the three celebrations so consecutive goals look different.
+// Rotates through the four celebrations so consecutive goals look different.
 export function celebrationForGoal(goalIndex) {
   return CELEBRATIONS[goalIndex % CELEBRATIONS.length];
+}
+
+const SURGE_LINES = [
+  'Three lanterns lit - the surge doubles the next one!',
+  'The lanterns are up! Next goal pays double!',
+];
+
+export function commentaryForSurge(random, teamName) {
+  return `${random.pick(SURGE_LINES)} ${teamName} are surging.`;
+}
+
+const WEATHER_LINES = {
+  rain: 'The lanterns glow through the rain.',
+  downpour: 'A downpour, and still they chase the corners.',
+  snow: 'Paper snow drifting over the festival pitch.',
+  breeze: 'The river breeze leans on every pass.',
+  mist: 'Marigold mist, and the keepers peer through it.',
+  golden: 'Golden hour over the festival ground.',
+};
+
+export function commentaryForWeather(weatherId) {
+  return WEATHER_LINES[weatherId] || 'A clear festival night.';
 }
 
 // Commentary pools keyed to the shot that was actually taken, so the

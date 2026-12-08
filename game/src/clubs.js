@@ -1,170 +1,87 @@
-// The eight clubs of the Top Bins Cup. Each carries its own kit
-// colours and pattern, a home formation, attack and defence ratings
-// the cup simulator uses, and five named players: forty names in all.
-// Harbour City is the player's club; the other seven are the rivals
-// the cup run is measured against. Faces are drawn from the skin and
-// hair seeds on each player, so the same player looks the same in
-// every match and every screenshot.
+// The sixteen clubs of the Lantern Street League. Each carries
+// its own festival kit and pattern, a home formation, attack and
+// defence ratings the season simulators use, and a seven-player
+// squad: five starters and two impact subs, 112 named players in
+// all, every one with a rating, a face and a shirt number. One
+// player per club is its star, with a trait from stars.js that
+// pays real style points. Lantern Row is the player's club.
+
+import { STARS } from './stars.js';
 
 export const HAIR_STYLES = ['crop', 'mohawk', 'bun', 'bald', 'curls'];
 
-export const CLUBS = [
-  {
-    name: 'Harbour City',
-    short: 'HAR',
-    shirt: '#e8483f',
-    trim: '#ffffff',
-    shorts: '#ffffff',
-    keeperShirt: '#f2b134',
-    pattern: 'solid',
-    formationIndex: 0,
-    attack: 74,
-    defence: 72,
-    players: [
-      { name: 'T. Okafor', number: 1, skin: 0, hair: 3 },
-      { name: 'R. Mensah', number: 4, skin: 1, hair: 0 },
-      { name: 'J. Alvarez', number: 7, skin: 3, hair: 4 },
-      { name: 'K. Boateng', number: 10, skin: 0, hair: 1 },
-      { name: 'A. Mensah', number: 9, skin: 1, hair: 2 },
-    ],
-  },
-  {
-    name: 'Northfield',
-    short: 'NOR',
-    shirt: '#2456c8',
-    trim: '#ffd94d',
-    shorts: '#14264d',
-    keeperShirt: '#2fae6e',
-    pattern: 'solid',
-    formationIndex: 1,
-    attack: 73,
-    defence: 73,
-    players: [
-      { name: 'P. Novak', number: 1, skin: 4, hair: 0 },
-      { name: 'D. Silva', number: 3, skin: 2, hair: 4 },
-      { name: 'M. Petrov', number: 6, skin: 4, hair: 3 },
-      { name: 'L. Haddad', number: 8, skin: 2, hair: 0 },
-      { name: 'S. Wright', number: 11, skin: 4, hair: 1 },
-    ],
-  },
-  {
-    name: 'Eastvale Rovers',
-    short: 'EVR',
-    shirt: '#1d9e57',
-    trim: '#ffffff',
-    shorts: '#ffffff',
-    keeperShirt: '#e8483f',
-    pattern: 'hoops',
-    formationIndex: 3,
-    attack: 71,
-    defence: 70,
-    players: [
-      { name: 'B. Adeyemi', number: 1, skin: 0, hair: 0 },
-      { name: 'C. Doyle', number: 2, skin: 4, hair: 4 },
-      { name: 'F. Osei', number: 5, skin: 1, hair: 1 },
-      { name: 'H. Lindqvist', number: 8, skin: 4, hair: 2 },
-      { name: 'Y. Tanaka', number: 9, skin: 3, hair: 0 },
-    ],
-  },
-  {
-    name: 'Kingsport Athletic',
-    short: 'KGA',
-    shirt: '#7b2d8b',
-    trim: '#ffd94d',
-    shorts: '#1c1c22',
-    keeperShirt: '#f2f2f2',
-    pattern: 'halves',
-    formationIndex: 4,
-    attack: 75,
-    defence: 69,
-    players: [
-      { name: 'V. Horvat', number: 1, skin: 3, hair: 3 },
-      { name: 'N. Diallo', number: 4, skin: 0, hair: 2 },
-      { name: 'E. Rossi', number: 6, skin: 3, hair: 0 },
-      { name: 'O. Bakker', number: 10, skin: 4, hair: 4 },
-      { name: 'G. Mensa', number: 11, skin: 1, hair: 1 },
-    ],
-  },
-  {
-    name: 'Milltown United',
-    short: 'MTU',
-    shirt: '#f07d18',
-    trim: '#1c1c22',
-    shorts: '#1c1c22',
-    keeperShirt: '#2456c8',
-    pattern: 'stripes',
-    formationIndex: 2,
-    attack: 69,
-    defence: 74,
-    players: [
-      { name: 'D. Kruger', number: 1, skin: 4, hair: 1 },
-      { name: 'A. Santos', number: 3, skin: 2, hair: 0 },
-      { name: 'I. Popov', number: 5, skin: 4, hair: 3 },
-      { name: 'Z. Ahmed', number: 7, skin: 2, hair: 4 },
-      { name: 'W. Clarke', number: 9, skin: 3, hair: 2 },
-    ],
-  },
-  {
-    name: 'Port Sable',
-    short: 'PSA',
-    shirt: '#0e8a8a',
-    trim: '#ffffff',
-    shorts: '#083f3f',
-    keeperShirt: '#f07d18',
-    pattern: 'sash',
-    formationIndex: 0,
-    attack: 72,
-    defence: 71,
-    players: [
-      { name: 'L. Moreau', number: 1, skin: 3, hair: 2 },
-      { name: 'S. Onyema', number: 2, skin: 0, hair: 4 },
-      { name: 'R. Vidal', number: 6, skin: 3, hair: 0 },
-      { name: 'M. Kovac', number: 8, skin: 4, hair: 0 },
-      { name: 'J. Osei', number: 10, skin: 1, hair: 3 },
-    ],
-  },
-  {
-    name: 'Ashford Town',
-    short: 'ASH',
-    shirt: '#8a2432',
-    trim: '#f2b134',
-    shorts: '#f2f2f2',
-    keeperShirt: '#1d9e57',
-    pattern: 'solid',
-    formationIndex: 1,
-    attack: 70,
-    defence: 72,
-    players: [
-      { name: 'H. Byrne', number: 1, skin: 4, hair: 4 },
-      { name: 'T. Ndiaye', number: 0, skin: 1, hair: 0 },
-      { name: 'P. Larsen', number: 5, skin: 4, hair: 2 },
-      { name: 'D. Costa', number: 9, skin: 2, hair: 1 },
-      { name: 'F. Mensah', number: 11, skin: 1, hair: 4 },
-    ],
-  },
-  {
-    name: 'Westmere',
-    short: 'WES',
-    shirt: '#5aa9e6',
-    trim: '#ffffff',
-    shorts: '#ffffff',
-    keeperShirt: '#8a2432',
-    pattern: 'stripes',
-    formationIndex: 3,
-    attack: 71,
-    defence: 70,
-    players: [
-      { name: 'A. Lindberg', number: 1, skin: 4, hair: 0 },
-      { name: 'K. Asante', number: 3, skin: 0, hair: 3 },
-      { name: 'R. Fischer', number: 4, skin: 3, hair: 4 },
-      { name: 'B. Osei', number: 8, skin: 1, hair: 2 },
-      { name: 'C. Romano', number: 10, skin: 3, hair: 1 },
-    ],
-  },
+const CLUB_DEFS = [
+  { name: 'Lantern Row', short: 'LRO', shirt: '#e8483f', trim: '#ffd94d', shorts: '#ffffff', keeperShirt: '#f2b134', pattern: 'solid', formationIndex: 0, attack: 76, defence: 73, starName: 'A. Mensah', starId: 'binsmith' },
+  { name: 'Paper Crane FC', short: 'PCR', shirt: '#f2ead8', trim: '#2456c8', shorts: '#2456c8', keeperShirt: '#e8483f', pattern: 'sash', formationIndex: 3, attack: 74, defence: 72, starName: 'Y. Tanaka', starId: 'first-touch' },
+  { name: 'Marigold Market', short: 'MMK', shirt: '#f2b134', trim: '#0e8a8a', shorts: '#0e8a8a', keeperShirt: '#7b2d8b', pattern: 'hoops', formationIndex: 1, attack: 73, defence: 71, starName: 'K. Boateng', starId: 'counter-king' },
+  { name: 'Kite & String', short: 'KST', shirt: '#5aa9e6', trim: '#ffffff', shorts: '#ffffff', keeperShirt: '#f07d18', pattern: 'stripes', formationIndex: 5, attack: 72, defence: 70, starName: 'L. Haddad', starId: 'post-poet' },
+  { name: 'Velvet Drum', short: 'VDR', shirt: '#7b2d8b', trim: '#ffd94d', shorts: '#1c1c22', keeperShirt: '#2fae6e', pattern: 'halves', formationIndex: 4, attack: 75, defence: 70, starName: 'N. Diallo', starId: 'surge-lighter' },
+  { name: 'Riverlight Rovers', short: 'RLR', shirt: '#0e8a8a', trim: '#f7e8c9', shorts: '#083f3f', keeperShirt: '#e8483f', pattern: 'solid', formationIndex: 0, attack: 73, defence: 72, starName: 'S. Onyema', starId: 'wrong-way' },
+  { name: 'Tamarind Town', short: 'TAM', shirt: '#8a5a2b', trim: '#f07d18', shorts: '#f2ead8', keeperShirt: '#2456c8', pattern: 'checks', formationIndex: 2, attack: 70, defence: 74, starName: 'Z. Ahmed', starId: 'rain-dancer' },
+  { name: 'Festival Foxes', short: 'FFX', shirt: '#f07d18', trim: '#ffffff', shorts: '#1c1c22', keeperShirt: '#0e8a8a', pattern: 'stripes', formationIndex: 5, attack: 74, defence: 69, starName: 'F. Osei', starId: 'golden-hour' },
+  { name: 'Mooncake Athletic', short: 'MCK', shirt: '#c98d4e', trim: '#8a2432', shorts: '#8a2432', keeperShirt: '#f2f2f2', pattern: 'hoops', formationIndex: 1, attack: 71, defence: 71, starName: 'M. Kovac', starId: 'one-two' },
+  { name: 'Bunting United', short: 'BUN', shirt: '#2fae6e', trim: '#ffd94d', shorts: '#ffffff', keeperShirt: '#e8483f', pattern: 'checks', formationIndex: 3, attack: 72, defence: 71, starName: 'J. Alvarez', starId: 'through-ball' },
+  { name: 'Copper Bell', short: 'CBL', shirt: '#b87333', trim: '#f7e8c9', shorts: '#3a2415', keeperShirt: '#2456c8', pattern: 'solid', formationIndex: 2, attack: 69, defence: 75, starName: 'D. Kruger', starId: 'placed' },
+  { name: 'Night Market', short: 'NMT', shirt: '#c22f6e', trim: '#0e8a8a', shorts: '#14264d', keeperShirt: '#f2b134', pattern: 'sash', formationIndex: 4, attack: 75, defence: 69, starName: 'E. Rossi', starId: 'closer' },
+  { name: 'Saffron Street', short: 'SAF', shirt: '#e8a33d', trim: '#c22f1d', shorts: '#ffffff', keeperShirt: '#1d9e57', pattern: 'stripes', formationIndex: 0, attack: 73, defence: 70, starName: 'R. Mensah', starId: 'opener' },
+  { name: 'Willow Lanterns', short: 'WIL', shirt: '#1d9e57', trim: '#f7e8c9', shorts: '#083f3f', keeperShirt: '#f07d18', pattern: 'halves', formationIndex: 1, attack: 70, defence: 72, starName: 'H. Lindqvist', starId: 'equaliser' },
+  { name: 'Firefly Field', short: 'FFF', shirt: '#8bc34a', trim: '#14264d', shorts: '#14264d', keeperShirt: '#c22f6e', pattern: 'checks', formationIndex: 5, attack: 72, defence: 70, starName: 'B. Osei', starId: 'hat-trick' },
+  { name: 'Parade Ground', short: 'PRG', shirt: '#f2f2f2', trim: '#e8483f', shorts: '#e8483f', keeperShirt: '#7b2d8b', pattern: 'sash', formationIndex: 3, attack: 74, defence: 71, starName: 'O. Bakker', starId: 'festival' },
 ];
 
+const SURNAMES = ['Okafor', 'Novak', 'Silva', 'Petrov', 'Wright', 'Adeyemi', 'Doyle', 'Horvat', 'Popov', 'Clarke', 'Moreau', 'Vidal', 'Byrne', 'Ndiaye', 'Larsen', 'Costa', 'Lindberg', 'Asante', 'Fischer', 'Romano', 'Kane', 'Diallo', 'Mensah', 'Osei', 'Boateng', 'Haddad', 'Tanaka', 'Kovac', 'Rossi', 'Bakker', 'Ahmed', 'Santos', 'Kruger', 'Lindqvist', 'Alvarez', 'Onyema', 'Mensa', 'Adeola', 'Berg', 'Costa', 'Dube', 'Eriksen', 'Farrell', 'Gomes', 'Haugen', 'Iversen', 'Johansson', 'Keller', 'Lombardi', 'Marino', 'Nilsen', 'Osei', 'Pereira', 'Quinn', 'Riva', 'Sorensen', 'Tomas', 'Ueda', 'Varga', 'Weber', 'Yamada', 'Zielinski'];
+const INITIALS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const SLOT_NUMBERS = [1, 4, 7, 10, 9, 12, 14];
+const SLOT_ROLES = ['Keeper', 'Fix', 'Wing', 'Playmaker', 'Pivot', 'Impact Sub', 'Festival Sub'];
+
+function hash01(n) {
+  const v = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return v - Math.floor(v);
+}
+
+// Squads are dealt deterministically from the name pools so the
+// same 112 players, faces and ratings appear in every match,
+// every screenshot and every headless run. The star always wears
+// the pivot shirt (slot 4); the two subs join the season
+// simulators' scorer pool.
+function buildSquads() {
+  const taken = new Set(CLUB_DEFS.map((club) => club.starName));
+  let counter = 0;
+  return CLUB_DEFS.map((def, clubIndex) => {
+    const players = [];
+    for (let slot = 0; slot < 7; slot += 1) {
+      const isStar = slot === 4;
+      let name = def.starName;
+      if (!isStar) {
+        let surnameAt = (counter * 13 + clubIndex * 7) % SURNAMES.length;
+        name = `${INITIALS[(counter * 7 + slot) % 26]}. ${SURNAMES[surnameAt]}`;
+        while (taken.has(name)) {
+          surnameAt = (surnameAt + 1) % SURNAMES.length;
+          name = `${INITIALS[(counter * 7 + slot) % 26]}. ${SURNAMES[surnameAt]}`;
+        }
+        taken.add(name);
+        counter += 1;
+      }
+      const base = slot === 0 ? def.defence : def.attack;
+      const ovr = isStar ? 88 + Math.floor(hash01(clubIndex * 31 + 7) * 6) : Math.round(base - 4 + hash01(clubIndex * 97 + slot * 13) * 10);
+      players.push({
+        name,
+        number: SLOT_NUMBERS[slot],
+        role: SLOT_ROLES[slot],
+        ovr,
+        skin: Math.floor(hash01(clubIndex * 57 + slot * 3) * 5),
+        hair: Math.floor(hash01(clubIndex * 71 + slot * 5) * 5),
+        starId: isStar ? def.starId : null,
+      });
+    }
+    return { ...def, players, star: players[4] };
+  });
+}
+
+export const CLUBS = buildSquads();
+
 // The player's club is always index 0; the cup draw places it in
-// Group A and the seven rivals fill the rest of the bracket.
+// Group A and the league fixture list opens at home.
 export const PLAYER_CLUB_INDEX = 0;
 
 export function clubByShort(short) {
@@ -173,4 +90,12 @@ export function clubByShort(short) {
 
 export function totalNamedPlayers() {
   return CLUBS.reduce((sum, club) => sum + club.players.length, 0);
+}
+
+export function starOf(clubIndex) {
+  return CLUBS[clubIndex].star;
+}
+
+export function starTraitOf(clubIndex) {
+  return STARS.find((star) => star.id === CLUBS[clubIndex].starId) || null;
 }

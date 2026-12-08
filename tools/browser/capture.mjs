@@ -2,11 +2,11 @@
 // Usage: node capture.mjs <output-dir> [seed]
 // Each scene waits for window.__shotReady (the page raises it after
 // the staged scene has painted twice), then captures the 1280x720
-// viewport. Every scene stages a real cup run from the seed: the
-// cover catches the final late with a top-bin shot charging, the
-// style goal catches the banner itemising a priced finish, the cup
-// hub shows the tables, bracket and medal wall, and the full-time
-// shot closes the final.
+// viewport. Every scene stages real play from the seed: the cover
+// catches the cup final late with a surge-armed top-bin shot
+// charging, the shootout catches a 3-3 fifth pen in the rain, the
+// hub shows four group tables, the bracket and the 60-medal wall
+// on final eve, and the trophy shot closes the final.
 
 import { chromium } from 'playwright-core';
 import { mkdirSync } from 'node:fs';
@@ -22,9 +22,9 @@ mkdirSync(outDir, { recursive: true });
 
 const scenes = [
   ['1-cover-final.png', 'cover'],
-  ['2-style-goal.png', 'stylegoal'],
+  ['2-shootout-rain.png', 'shootout'],
   ['3-cup-hub.png', 'cuphub'],
-  ['4-final-fulltime.png', 'finalfulltime'],
+  ['4-trophy-final.png', 'finalfulltime'],
 ];
 
 const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-gpu', '--mute-audio'] });
@@ -41,17 +41,21 @@ for (const [file, scene] of scenes) {
   const state = await page.evaluate(() => {
     const s = window.__world.state;
     const cup = window.__cup;
+    const so = window.__shootout;
     return {
       phase: s.phase,
       round: s.matchLabel,
       clock: Math.round(s.clock * 10) / 10,
       score: s.score.join('-'),
       style: `${s.style[0].total}-${s.style[1].total}`,
+      lanterns: s.lanterns.join('-'),
+      weather: s.weather.id,
       charge: s.charge.active ? Math.round(s.charge.value * 100) / 100 : null,
       zone: s.charge.zone ? s.charge.zone.label : null,
-      lastGoal: s.lastGoal ? `${s.lastGoal.scorer.name} ${s.lastGoal.label} +${s.lastGoal.style.total}` : null,
+      carrier: s.ball && s.ball.owner ? `${s.ball.owner.name} star=${s.ball.owner.starId}` : null,
       stats: `shots ${s.stats[0].shots}-${s.stats[1].shots} passes ${s.stats[0].passes}-${s.stats[1].passes}`,
       cup: cup ? `round ${cup.roundIndex} medals ${cup.medals.size} champion ${cup.champion}` : null,
+      shootout: so ? `pens ${so.state.scored.join('-')} taken ${so.state.taken.join('-')} turn ${so.state.turn} phase ${so.state.phase} style ${so.state.style.join('-')}` : null,
     };
   });
   await page.screenshot({ path: join(outDir, file), type: 'png' });

@@ -1,8 +1,8 @@
 // Keyboard and mouse, translated into one input struct per frame.
-// Movement is WASD or arrows, the mouse aims shots, and every
-// button the title screen promises is read here and nowhere else.
-// Enter (or a click) advances the cup screens: title to hub, hub
-// to the next fixture, full-time back to the hub.
+// Movement is WASD or arrows, the mouse aims shots and shootout
+// penalties, and every button the title screen promises is read
+// here and nowhere else. Enter advances the screens; C, L, S, G
+// and T pick the mode on the title screen.
 
 import { CANVAS } from './config.js';
 import { goalCentreY } from './ai.js';
@@ -18,6 +18,7 @@ export function createInput(canvas) {
   let actions = 0;
   let shootWasHeld = false;
   let difficultyPick = -1;
+  let modePick = null;
 
   function toCanvas(event) {
     const rect = canvas.getBoundingClientRect();
@@ -36,6 +37,11 @@ export function createInput(canvas) {
     if (key === '1') difficultyPick = 0;
     if (key === '2') difficultyPick = 1;
     if (key === '3') difficultyPick = 2;
+    if (key === 'c') modePick = 'cup';
+    if (key === 'l') modePick = 'league';
+    if (key === 's') modePick = 'shootout';
+    if (key === 'g') modePick = 'golden';
+    if (key === 't') modePick = 'training';
   });
   window.addEventListener('keyup', (event) => keys.delete(event.key.toLowerCase()));
   canvas.addEventListener('mousemove', toCanvas);
@@ -72,6 +78,7 @@ export function createInput(canvas) {
       tackle: tapped('l', 'c'),
       switchPlayer: tapped('q', 'tab'),
       aimY: mouse.y,
+      aimY01: Math.max(0, Math.min(1, mouse.y / CANVAS.height)),
       formationCycle: tapped('f'),
     };
     shootWasHeld = shootHeld;
@@ -91,5 +98,11 @@ export function createInput(canvas) {
     return pick;
   }
 
-  return { read, takeActions, takeDifficultyPick, mouse };
+  function takeModePick() {
+    const pick = modePick;
+    modePick = null;
+    return pick;
+  }
+
+  return { read, takeActions, takeDifficultyPick, takeModePick, mouse };
 }

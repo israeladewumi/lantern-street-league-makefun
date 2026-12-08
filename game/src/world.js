@@ -1,13 +1,13 @@
-// The match itself: two teams of five, a ball with height, a clock
-// that ends the game, and every rule the screenshots promise. Fixed
-// timestep, seeded randomness, no DOM: the same step function runs
-// in the browser, in the screenshot scenes and in the headless
-// playtest. Beside the goals runs the style score: corner finishes
-// multiply it, first-time strikes double it, and a missed top-bin
-// attempt springs the counter the hook line warns about.
+// The match itself: two teams of five under festival lanterns, a
+// ball with height, weather both teams share, a clock that ends
+// the game, and every rule the screenshots promise. Fixed
+// timestep, seeded randomness, no DOM: the same step function
+// runs in the browser, the screenshot scenes and the playtest.
+// Beside the goals runs the style score: corner finishes treble
+// it, first-time strikes double it, three lit lanterns surge it,
+// and a missed top-bin attempt springs the counter.
 
 import {
-  BALL_FRICTION,
   BALL_RADIUS,
   BROADCAST_MINUTES,
   COUNTER_SECONDS,
@@ -20,6 +20,7 @@ import {
   GOLDEN_SECONDS,
   HALF_SECONDS,
   KEEPER_SPEED,
+  LANTERNS_TO_SURGE,
   MATCH_SECONDS,
   PASS_COOLDOWN_SECONDS,
   PASS_SPEED,
@@ -28,6 +29,7 @@ import {
   RUN_SPEED,
   SHOT_ZONES,
   SPRINT_SPEED,
+  SQUAD_SIZE,
   STAMINA_MAX,
   TACKLE_RANGE,
   TEAM_SHOT_COOLDOWN,
@@ -58,7 +60,10 @@ import {
   describeGoal,
 } from './celebrations.js';
 import { CLUBS } from './clubs.js';
+import { GOLDEN_MODE_SECONDS, goldenModeWinner } from './modes.js';
+import { stadiumById } from './stadiums.js';
 import { priceGoal, pricePost } from './style.js';
+import { weatherById, windForHalf } from './weather.js';
 
 export const NEUTRAL_INPUT = {
   moveX: 0,
@@ -83,6 +88,10 @@ function freshStats() {
     oneTwos: 0,
     tackles: 0,
     fouls: 0,
+    saves: 0,
+    posts: 0,
+    topBinMisses: 0,
+    countersOn: 0,
     possessionTime: 0,
   };
 }
@@ -101,8 +110,15 @@ export function createWorld(random) {
     attackDir: [1, -1],
     score: [0, 0],
     clubIndex: [0, 1],
-    matchLabel: 'TOP BINS CUP',
+    matchLabel: 'LANTERN CUP',
     roundId: 'group1',
+    mode: 'cup',
+    stadiumId: 'paper-crane',
+    weather: weatherById('clear'),
+    lanterns: [0, 0],
+    lanternsLitTotal: [0, 0],
+    surgesTotal: [0, 0],
+    trainingChallengeId: null,
     bothAI: false,
     players: [],
     ball: null,
@@ -119,7 +135,7 @@ export function createWorld(random) {
     charge: { active: false, value: 0, aimY: goalCentreY(), zone: SHOT_ZONES[2], firstTime: false },
     lastGoal: null,
     goalCount: 0,
-    ticker: { text: 'Welcome to the Top Bins Cup.', t: 0 },
+    ticker: { text: 'Welcome to the Lantern Street League.', t: 0 },
     crowd: 0,
     momentum: 0.5,
     aiDecisionT: [0, 0],
@@ -148,12 +164,16 @@ export function createWorld(random) {
   function makePlayers() {
     const players = [];
     state.clubIndex.forEach((clubIdx, teamIndex) => {
-      CLUBS[clubIdx].players.forEach((person, slot) => {
+      // Five starters take the pitch; the two subs stay in the
+      // squad the catalog and the season simulators draw from.
+      CLUBS[clubIdx].players.slice(0, SQUAD_SIZE).forEach((person, slot) => {
         players.push({
           team: teamIndex,
           slot,
           name: person.name,
           number: person.number,
+          ovr: person.ovr,
+          starId: person.starId,
           skin: person.skin,
           hair: person.hair,
           x: 0,
@@ -219,8 +239,16 @@ export function createWorld(random) {
   function reset(options = {}) {
     state.difficultyIndex = options.difficultyIndex ?? 1;
     state.clubIndex = [options.clubHome ?? 0, options.clubAway ?? 1];
-    state.matchLabel = options.matchLabel ?? 'TOP BINS CUP';
+    state.matchLabel = options.matchLabel ?? 'LANTERN CUP';
     state.roundId = options.roundId ?? 'group1';
+    state.mode = options.mode ?? 'cup';
+    state.stadiumId = options.stadiumId ?? 'paper-crane';
+    state.weather = weatherById(options.weatherId ?? stadiumById(state.stadiumId).weatherId);
+    state.trainingChallengeId = options.trainingChallengeId ?? null;
+    state.trainingSeconds = options.trainingSeconds ?? 0;
+    state.lanterns = [0, 0];
+    state.lanternsLitTotal = [0, 0];
+    state.surgesTotal = [0, 0];
     state.bothAI = Boolean(options.bothAI);
     state.formationIndex = [
       options.homeFormation ?? CLUBS[state.clubIndex[0]].formationIndex,
@@ -247,7 +275,7 @@ export function createWorld(random) {
     state.momentum = 0.5;
     state.players = makePlayers();
     resetPositions(0);
-    setTicker(`${state.matchLabel}: ${club(0).name} in the ${FORMATIONS[state.formationIndex[0]].name}, ${club(1).name} in the ${FORMATIONS[state.formationIndex[1]].name}.`);
+    setTicker(`${state.matchLabel} at ${stadiumById(state.stadiumId).name}, ${state.weather.name}: ${club(0).name} in the ${FORMATIONS[state.formationIndex[0]].name}, ${club(1).name} in the ${FORMATIONS[state.formationIndex[1]].name}.`);
     logEvent('MATCH_START');
   }
 
@@ -367,8 +395,10 @@ export function createWorld(random) {
     if (firstTime) errorScale *= 0.6;
     // The difficulty's shot error handicaps the AI side against a
     // human; in AI-against-AI matches both sides share it, so the
-    // balance harness measures the tactics, not the handicap.
+    // balance harness measures the tactics, not the handicap. The
+    // weather's error falls on every shooter alike.
     if (shooter.team === 1 || state.bothAI) errorScale += difficulty.shotError * 0.45;
+    errorScale += state.weather.shotError;
 
     const skied = power >= POWER.skyAt;
     const targetY = centreY + zone.across * GOAL.mouth + random.range(-1, 1) * errorScale * GOAL.mouth;
@@ -398,6 +428,7 @@ export function createWorld(random) {
       keeperWrongWay: false,
       deflection: false,
       assist: assistFor(shooter),
+      counterGoal: state.counter.team === shooter.team && state.counter.t > 0,
       at: state.clock,
     };
     state.stats[shooter.team].shots += 1;
@@ -409,7 +440,8 @@ export function createWorld(random) {
     // reaction delay.
     const keeper = state.players.find((p) => p.team !== shooter.team && p.slot === 0);
     const cornerFactor = 0.72 + Math.abs(zone.across) * 0.95;
-    const readError = (1 - difficulty.keeperSkill) * GOAL.mouth * random.range(-0.40, 0.40) * cornerFactor * (firstTime ? 1.35 : 1);
+    const keeperSkill = Math.max(0.2, Math.min(0.95, difficulty.keeperSkill + state.weather.keeperDelta));
+    const readError = (1 - keeperSkill) * GOAL.mouth * random.range(-0.40, 0.40) * cornerFactor * (firstTime ? 1.35 : 1);
     keeper.diveTargetY = clamp(targetY + readError, centreY - GOAL.mouth * 0.55, centreY + GOAL.mouth * 0.55);
     keeper.diveT = 0;
     keeper.diveDelay = difficulty.reaction * 0.22 * (firstTime ? 1.3 : 1);
@@ -425,12 +457,15 @@ export function createWorld(random) {
   function resolveShotMiss(shot, outcome) {
     if (!shot) return;
     if (outcome === 'post') {
+      state.stats[shot.team].posts += 1;
       const priced = pricePost();
       state.style[shot.team].total += priced.total;
       state.style[shot.team].last = priced;
       state.style[shot.team].lastAt = state.clock;
     }
     if (shot.zoneLabel === 'top bins') {
+      state.stats[shot.team].topBinMisses += 1;
+      state.stats[1 - shot.team].countersOn += 1;
       state.counter = { team: 1 - shot.team, t: COUNTER_SECONDS };
       logEvent(`COUNTER_ON team=${1 - shot.team} via=${outcome}`);
       setTicker(commentaryForCounter(random, club(1 - shot.team).name));
@@ -493,6 +528,7 @@ export function createWorld(random) {
   function scoreGoal(shot) {
     const ball = state.ball;
     const scoringTeam = shot.team;
+    const wasTrailing = state.score[scoringTeam] < state.score[1 - scoringTeam];
     state.score[scoringTeam] += 1;
     state.stats[scoringTeam].onTarget += 1;
     if (state.score[0] < state.score[1]) state.trailed[0] = true;
@@ -502,11 +538,36 @@ export function createWorld(random) {
       && Math.abs(ball.y - goalCentreY()) > GOAL.mouth * 0.18;
     const label = describeGoal(shot);
     const scorer = shot.shooter;
-    const priced = priceGoal(shot, shot.assist || null);
+    const minute = broadcastMinute();
+    // Lanterns and surge: the goal is priced under the surge the
+    // team carried into it, then lights its own lanterns.
+    const surge = state.lanterns[scoringTeam] >= LANTERNS_TO_SURGE;
+    const scorerGoals = state.goalFacts.filter((g) => g.scorerName === scorer.name && g.team === scoringTeam).length + 1;
+    const priced = priceGoal(shot, shot.assist || null, {
+      surge,
+      starId: scorer.starId,
+      weatherHard: state.weather.hard,
+      facts: {
+        counterGoal: Boolean(shot.counterGoal),
+        surgeGoal: surge,
+        weatherHard: state.weather.hard,
+        minute,
+        firstGoal: state.goalCount === 0,
+        equaliser: wasTrailing && state.score[0] === state.score[1],
+        winningGoal: minute >= 35 && state.score[scoringTeam] > state.score[1 - scoringTeam],
+        scorerGoals,
+      },
+    });
     state.style[scoringTeam].total += priced.total;
     state.style[scoringTeam].last = priced;
     state.style[scoringTeam].lastAt = state.clock;
-    const minute = broadcastMinute();
+    if (surge) {
+      state.lanterns[scoringTeam] = 0;
+      state.surgesTotal[scoringTeam] += 1;
+    }
+    const lit = shot.zoneLabel === 'top bins' ? 2 : 1;
+    state.lanterns[scoringTeam] += lit;
+    state.lanternsLitTotal[scoringTeam] += lit;
     state.scorers.push({
       team: scoringTeam,
       name: scorer.name,
@@ -523,6 +584,11 @@ export function createWorld(random) {
       zoneLabel: shot.zoneLabel,
       firstTime: Boolean(shot.firstTime),
       wrongWay: Boolean(shot.keeperWrongWay),
+      counterGoal: Boolean(shot.counterGoal),
+      surgeGoal: surge,
+      starGoal: Boolean(scorer.starId),
+      equaliser: wasTrailing && state.score[0] === state.score[1],
+      weatherId: state.weather.id,
       minute,
       styleTotal: priced.total,
     });
@@ -535,6 +601,8 @@ export function createWorld(random) {
       zoneLabel: shot.zoneLabel,
       style: priced,
       assist: shot.assist || null,
+      surge,
+      lanterns: [...state.lanterns],
       celebration: celebrationForGoal(state.goalCount - 1),
       score: [...state.score],
     };
@@ -547,11 +615,12 @@ export function createWorld(random) {
     for (const player of state.players) player.celebT = 0;
   }
 
-  function finishMatch(reason) {
+  function finishMatch(reason, winnerOverride = undefined) {
     state.phase = 'fulltime';
     state.phaseT = 0;
     state.winReason = reason;
-    if (state.score[0] > state.score[1]) state.winner = 0;
+    if (winnerOverride !== undefined) state.winner = winnerOverride;
+    else if (state.score[0] > state.score[1]) state.winner = 0;
     else if (state.score[1] > state.score[0]) state.winner = 1;
     else state.winner = null;
     logEvent(`FULLTIME score=${state.score[0]}-${state.score[1]} reason=${reason} style=${state.style[0].total}-${state.style[1].total}`);
@@ -559,6 +628,24 @@ export function createWorld(random) {
   }
 
   function checkClock() {
+    if (state.mode === 'training' && state.trainingSeconds > 0 && state.clock >= state.trainingSeconds) {
+      const winner = goldenModeWinner(
+        state.score,
+        [state.style[0].total, state.style[1].total],
+        [state.stats[0].onTarget, state.stats[1].onTarget],
+      );
+      finishMatch('training-time', winner);
+      return;
+    }
+    if (state.mode === 'golden' && state.clock >= GOLDEN_MODE_SECONDS) {
+      const winner = goldenModeWinner(
+        state.score,
+        [state.style[0].total, state.style[1].total],
+        [state.stats[0].onTarget, state.stats[1].onTarget],
+      );
+      finishMatch('golden-stalemate', winner);
+      return;
+    }
     if (state.score[0] >= WIN_GOALS || state.score[1] >= WIN_GOALS) return;
     if (state.half === 1 && state.clock >= HALF_SECONDS) {
       state.phase = 'halftime';
@@ -595,6 +682,7 @@ export function createWorld(random) {
     // AI-against-AI matches both sides share the scale.
     if (player.team === 1 || state.bothAI) speed *= DIFFICULTIES[state.difficultyIndex].aiSpeed;
     if (state.counter.team === player.team && state.counter.t > 0) speed *= COUNTER_SPEED_MULT;
+    speed *= state.weather.speedMult;
     if (player.slot === 0) speed = Math.min(speed, KEEPER_SPEED);
     if (player.slideT > 0) speed *= 0.35;
     speed *= 0.72 + (player.stamina / STAMINA_MAX) * 0.28;
@@ -709,6 +797,9 @@ export function createWorld(random) {
     }
 
     ball.looseT += dt;
+    // The river breeze leans on a loose ball, one way before the
+    // break and the other after it, so neither team owns it.
+    ball.vy += windForHalf(state.weather, state.half) * dt;
     ball.x += ball.vx * dt;
     ball.y += ball.vy * dt;
     if (ball.z > 0 || ball.vz > 0) {
@@ -719,7 +810,7 @@ export function createWorld(random) {
         ball.vz = 0;
       }
     }
-    const friction = Math.pow(BALL_FRICTION, dt);
+    const friction = Math.pow(state.weather.retention, dt);
     if (!ball.shot) {
       ball.vx *= friction;
       ball.vy *= friction;
@@ -762,6 +853,7 @@ export function createWorld(random) {
         const reach = Math.max(16, 43 - ball.z * 19.5);
         if (Math.abs(ball.y - keeper.y) < reach) {
           state.stats[shot.team].onTarget += 1;
+          state.stats[defendingTeam].saves += 1;
           ball.shot = null;
           ball.vx = -ball.vx * 0.38;
           ball.vy = (ball.y < centreY ? -1 : 1) * random.range(140, 260);
@@ -838,6 +930,7 @@ export function createWorld(random) {
         if (shotAge < 0.08 || dist > PLAYER_RADIUS * 0.95 + BALL_RADIUS) continue;
         if (player.slot === 0 && player.team !== ball.shot.team && ball.z < 1.1) {
           state.stats[ball.shot.team].onTarget += 1;
+          state.stats[player.team].saves += 1;
           const shot = ball.shot;
           ball.shot = null;
           ball.vx = -ball.vx * 0.3;
@@ -884,6 +977,10 @@ export function createWorld(random) {
       scorer.slideT = 0.2;
     } else if (goal.celebration.id === 'arms-wide') {
       movePlayer(scorer, goalX - dir * 60, scorer.y < centre.y ? COURT.y + 60 : COURT.y + COURT.height - 60, true, dt);
+    } else if (goal.celebration.id === 'lantern-lift') {
+      // Run to the centre lantern post and lift both arms to the
+      // lanterns the goal just lit.
+      movePlayer(scorer, centre.x, centre.y - 40, true, dt);
     } else {
       movePlayer(scorer, scorer.x, scorer.y, false, dt);
     }
@@ -938,7 +1035,9 @@ export function createWorld(random) {
       updateCelebration(dt);
       integratePlayers(dt);
       if (state.phaseT > 3.4) {
-        if (state.score[0] >= WIN_GOALS || state.score[1] >= WIN_GOALS) {
+        if (state.mode === 'golden') {
+          finishMatch('golden-goal');
+        } else if (state.score[0] >= WIN_GOALS || state.score[1] >= WIN_GOALS) {
           finishMatch('first-to-five');
         } else if (state.golden) {
           finishMatch('golden-goal');
@@ -1082,7 +1181,9 @@ export function createWorld(random) {
     return best;
   }
 
-  // The facts the medal wall judges, for one team of this match.
+  // The facts the medal wall and the training yard judge, for
+  // one team of this match: every goal's zone, lanterns, surge
+  // and counter flags, the woodwork, the weather and the clock.
   function matchFacts(teamIndex = 0) {
     const mine = state.goalFacts.filter((g) => g.team === teamIndex);
     const byScorer = new Map();
@@ -1096,19 +1197,33 @@ export function createWorld(random) {
       goalsFor: state.score[teamIndex],
       conceded: state.score[1 - teamIndex],
       scoredFirst: Boolean(firstGoal && firstGoal.team === teamIndex),
+      firstGoalMinute: firstGoal && firstGoal.team === teamIndex ? firstGoal.minute : 0,
       topBinGoals: mine.filter((g) => g.zoneLabel === 'top bins').length,
       firstTimeGoals: mine.filter((g) => g.firstTime).length,
       farPostGoals: mine.filter((g) => g.zoneLabel === 'far post').length,
+      nearPostGoals: mine.filter((g) => g.zoneLabel === 'near post').length,
+      placedGoals: mine.filter((g) => g.zoneLabel.startsWith('placed')).length,
       wrongWayGoals: mine.filter((g) => g.wrongWay).length,
+      counterGoals: mine.filter((g) => g.counterGoal).length,
+      surgeGoals: mine.filter((g) => g.surgeGoal).length,
+      starGoals: mine.filter((g) => g.starGoal).length,
+      equaliserScored: mine.some((g) => g.equaliser),
       bestScorerGoals: byScorer.size ? Math.max(...byScorer.values()) : 0,
       tackles: state.stats[teamIndex].tackles,
       passes: state.stats[teamIndex].passes,
       oneTwos: state.stats[teamIndex].oneTwos,
       throughBalls: state.stats[teamIndex].throughBalls,
+      posts: state.stats[teamIndex].posts,
+      countersFaced: state.stats[1 - teamIndex].countersOn,
+      lanternsLit: state.lanternsLitTotal[teamIndex],
+      surges: state.surgesTotal[teamIndex],
+      weatherId: state.weather.id,
+      weatherHard: state.weather.hard,
       trailed: state.trailed[teamIndex],
       winningGoalMinute: winningGoal ? winningGoal.minute : 0,
       winReason: state.winReason,
       stylePoints: state.style[teamIndex].total,
+      seconds: state.clock,
     };
   }
 

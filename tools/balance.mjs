@@ -1,8 +1,11 @@
-// Balance harness: the swap-gate evidence for the v2 tuning.
-// AI against AI (mirror formations, Pro) measures whether the two
-// sides share possession and passing honestly and whether matches
-// reach full-time with believable scorelines; autopilot against AI
-// measures the screenshot driver's matches the same way.
+// Balance harness: the swap-gate evidence for the v3 tuning.
+// AI against AI (mirror formations, Pro, clear festival night)
+// measures whether the two sides share possession and passing
+// honestly and whether matches reach full-time with believable
+// scorelines; a weather sweep repeats the mirror under rain,
+// snow, breeze and downpour to prove the festival weather stays
+// fair; autopilot against AI measures the screenshot driver's
+// matches the same way.
 // Run: node tools/balance.mjs [aiMatches] [autoMatches]
 
 import { createRandom } from '../game/src/random.js';
@@ -10,9 +13,9 @@ import { createWorld } from '../game/src/world.js';
 import { createAutopilot } from '../game/src/shots.js';
 import { STEP } from '../game/src/config.js';
 
-function playAiVsAi(seed) {
+function playAiVsAi(seed, weatherId = 'clear') {
   const world = createWorld(createRandom(seed));
-  world.reset({ difficultyIndex: 1, bothAI: true, clubHome: 0, clubAway: 1, homeFormation: 0, awayFormation: 0 });
+  world.reset({ difficultyIndex: 1, bothAI: true, clubHome: 0, clubAway: 1, homeFormation: 0, awayFormation: 0, weatherId });
   const limit = Math.floor(600 / STEP);
   let steps = 0;
   while (world.state.phase !== 'fulltime' && steps < limit) { world.step(STEP); steps += 1; }
@@ -67,7 +70,12 @@ const aiCount = Number(process.argv[2] || 40);
 const autoCount = Number(process.argv[3] || 20);
 const aiRows = [];
 for (let seed = 1; seed <= aiCount; seed += 1) aiRows.push(playAiVsAi(seed));
-report('V2 AI-vs-AI, Pro, mirror 1-2-1', aiRows);
+report('V3 AI-vs-AI, Pro, mirror 1-2-1, clear', aiRows);
+for (const weatherId of ['rain', 'snow', 'breeze', 'downpour']) {
+  const rows = [];
+  for (let seed = 1; seed <= 10; seed += 1) rows.push(playAiVsAi(seed, weatherId));
+  report(`V3 AI-vs-AI weather sweep: ${weatherId}`, rows);
+}
 const autoRows = [];
 for (let seed = 1; seed <= autoCount; seed += 1) autoRows.push(playAutopilotVsAi(seed));
-report('V2 autopilot HAR vs AI NOR, Pro', autoRows);
+report('V3 autopilot LRO vs AI PCR, Pro', autoRows);
