@@ -98,443 +98,6 @@ export function createRenderer(canvas) {
     ctx.fillRect(lx - r * 0.3, y + r * 0.82, r * 0.6, 3);
   }
 
-  function drawSky(state, frame) {
-    const stadium = stadiumById(state.stadiumId);
-    const grad = ctx.createLinearGradient(0, 0, 0, COURT.y + COURT.height);
-    grad.addColorStop(0, stadium.skyTop);
-    grad.addColorStop(1, stadium.skyBottom);
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, CANVAS.width, CANVAS.height);
-    // Paper grain over the sky.
-    ctx.fillStyle = 'rgba(120,85,40,0.10)';
-    for (let i = 0; i < 220; i += 1) {
-      ctx.fillRect(hash(i) * CANVAS.width, hash(i + 400) * 130, 2, 2);
-    }
-    if (state.weather.id === 'starlight') {
-      ctx.fillStyle = 'rgba(255,255,255,0.85)';
-      for (let i = 0; i < 90; i += 1) {
-        ctx.fillRect(hash(i + 900) * CANVAS.width, hash(i + 1200) * 120, 2, 2);
-      }
-    }
-    if (state.weather.id === 'golden') {
-      const sun = ctx.createRadialGradient(1120, 40, 4, 1120, 40, 190);
-      sun.addColorStop(0, 'rgba(255,240,180,0.8)');
-      sun.addColorStop(1, 'rgba(255,240,180,0)');
-      ctx.fillStyle = sun;
-      ctx.fillRect(880, 0, 400, 240);
-    }
-    // Three strings of festival lanterns sagging over the pitch.
-    for (let row = 0; row < 3; row += 1) {
-      const baseY = 104 + row * 4;
-      ctx.strokeStyle = 'rgba(60,35,10,0.55)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      for (let x = 0; x <= CANVAS.width; x += 32) {
-        const sag = Math.sin((x / CANVAS.width) * Math.PI * 3 + row) * 7;
-        if (x === 0) ctx.moveTo(x, baseY + sag);
-        else ctx.lineTo(x, baseY + sag);
-      }
-      ctx.stroke();
-      for (let i = 0; i < 22; i += 1) {
-        const x = 24 + i * 58 + row * 18;
-        const sag = Math.sin((x / CANVAS.width) * Math.PI * 3 + row) * 7;
-        drawLantern(x, baseY + sag + 9, 7, LANTERN_COLOURS[(i + row * 2) % LANTERN_COLOURS.length], true, frame * 0.05 + i);
-      }
-    }
-  }
-
-  function drawStands(state, frame) {
-    const stadium = stadiumById(state.stadiumId);
-    ctx.fillStyle = 'rgba(70,45,20,0.92)';
-    ctx.fillRect(0, 124, COURT.x - 6, COURT.height + 30);
-    ctx.fillRect(COURT.x + COURT.width + 6, 124, CANVAS.width - COURT.x - COURT.width - 6, COURT.height + 30);
-    const bounce = state.crowd * 4;
-    const clubs = [clubOf(state, 0), clubOf(state, 1)];
-    for (const side of [0, 1]) {
-      const baseX = side === 0 ? 8 : COURT.x + COURT.width + 14;
-      for (let row = 0; row < 15; row += 1) {
-        for (let col = 0; col < 4; col += 1) {
-          const i = side * 200 + row * 4 + col;
-          const x = baseX + col * 19 + (row % 2) * 7;
-          const y = 168 + row * 32 + Math.sin(frame * 0.25 + i * 1.3) * bounce * 0.4;
-          ctx.fillStyle = SKIN_TONES[Math.floor(hash(i) * SKIN_TONES.length)];
-          ctx.beginPath();
-          ctx.arc(x, y, 5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = hash(i + 50) > 0.5 ? clubs[side].shirt : clubs[1 - side].shirt;
-          ctx.fillRect(x - 5, y + 5, 10, 7);
-        }
-      }
-      // Marigold garland down the stand front.
-      for (let i = 0; i < 14; i += 1) {
-        ctx.fillStyle = i % 2 ? '#f2b134' : '#f07d18';
-        ctx.beginPath();
-        ctx.arc(baseX + 38, 170 + i * 34, 3.4, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      const flagX = side === 0 ? 12 : CANVAS.width - 76;
-      ctx.fillStyle = clubs[side].shirt;
-      ctx.fillRect(flagX, 130, 64, 30);
-      ctx.fillStyle = clubs[side].trim;
-      ctx.fillRect(flagX, 142, 64, 6);
-      text(clubs[side].short, flagX + 32, 145, 16, '#ffffff', 'center', '900');
-    }
-    // The home banner hangs over the far touchline.
-    ctx.fillStyle = 'rgba(255,246,224,0.92)';
-    ctx.fillRect(430, 124, 420, 20);
-    text(stadium.banner, 640, 134, 13, '#7a3b12', 'center', '900');
-  }
-
-  function drawCourt(state) {
-    drawSky(state, 0);
-    const bandW = COURT.width / 10;
-    for (let i = 0; i < 10; i += 1) {
-      ctx.fillStyle = i % 2 === 0 ? '#2f9e6b' : '#27875c';
-      ctx.fillRect(COURT.x + i * bandW, COURT.y, bandW, COURT.height);
-    }
-    // Festival confetti flecks pressed into the turf.
-    for (let i = 0; i < 260; i += 1) {
-      ctx.fillStyle = LANTERN_COLOURS[i % LANTERN_COLOURS.length] + '55';
-      ctx.fillRect(COURT.x + hash(i + 2000) * COURT.width, COURT.y + hash(i + 2400) * COURT.height, 3, 2);
-    }
-    const centreX = COURT.x + COURT.width / 2;
-    const centreY = goalCentreY();
-    ctx.fillStyle = 'rgba(255,217,77,0.16)';
-    ctx.beginPath();
-    ctx.arc(centreX, centreY, 66, 0, Math.PI * 2);
-    ctx.fill();
-    drawLantern(centreX, centreY - 8, 20, '#e8483f', true, 0);
-    text('LANTERN STREET LEAGUE', centreX, centreY + 30, 11, 'rgba(255,246,224,0.85)', 'center', '800');
-    ctx.strokeStyle = 'rgba(255,250,238,0.94)';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(COURT.x, COURT.y, COURT.width, COURT.height);
-    ctx.beginPath();
-    ctx.moveTo(centreX, COURT.y);
-    ctx.lineTo(centreX, COURT.y + COURT.height);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(centreX, centreY, 74, 0, Math.PI * 2);
-    ctx.stroke();
-    for (const side of [-1, 1]) {
-      const goalX = side < 0 ? COURT.x : COURT.x + COURT.width;
-      ctx.beginPath();
-      ctx.arc(goalX, centreY, 118, side < 0 ? -Math.PI / 2 : Math.PI / 2, side < 0 ? Math.PI / 2 : Math.PI * 1.5);
-      ctx.stroke();
-      ctx.fillStyle = 'rgba(255,250,238,0.94)';
-      ctx.beginPath();
-      ctx.arc(goalX - side * 168, centreY, 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(goalX - side * 64, centreY, 4, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    drawGoal(COURT.x, -1);
-    drawGoal(COURT.x + COURT.width, 1);
-  }
-
-  function drawGoal(lineX, outward) {
-    const centreY = goalCentreY();
-    const x0 = outward < 0 ? lineX - GOAL.depth : lineX;
-    ctx.fillStyle = 'rgba(255,250,238,0.22)';
-    ctx.fillRect(x0, centreY - GOAL.mouth / 2, GOAL.depth, GOAL.mouth);
-    ctx.strokeStyle = 'rgba(255,250,238,0.5)';
-    ctx.lineWidth = 1;
-    for (let i = 1; i < 6; i += 1) {
-      ctx.beginPath();
-      ctx.moveTo(x0 + (GOAL.depth / 6) * i, centreY - GOAL.mouth / 2);
-      ctx.lineTo(x0 + (GOAL.depth / 6) * i, centreY + GOAL.mouth / 2);
-      ctx.stroke();
-    }
-    for (let i = 1; i < 9; i += 1) {
-      const y = centreY - GOAL.mouth / 2 + (GOAL.mouth / 9) * i;
-      ctx.beginPath();
-      ctx.moveTo(x0, y);
-      ctx.lineTo(x0 + GOAL.depth, y);
-      ctx.stroke();
-    }
-    ctx.fillStyle = 'rgba(255,217,77,0.4)';
-    ctx.fillRect(x0, centreY - GOAL.mouth / 2, GOAL.depth, 16);
-    ctx.fillRect(x0, centreY + GOAL.mouth / 2 - 16, GOAL.depth, 16);
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(lineX, centreY - GOAL.mouth / 2);
-    ctx.lineTo(lineX, centreY + GOAL.mouth / 2);
-    ctx.stroke();
-    ctx.fillStyle = '#ffffff';
-    for (const postY of [centreY - GOAL.mouth / 2, centreY + GOAL.mouth / 2]) {
-      ctx.beginPath();
-      ctx.arc(lineX, postY, GOAL.postRadius, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  function drawWeather(state, frame) {
-    const id = state.weather.id;
-    if (id === 'rain' || id === 'downpour') {
-      const drops = id === 'rain' ? 130 : 230;
-      ctx.strokeStyle = 'rgba(210,230,255,0.55)';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      for (let i = 0; i < drops; i += 1) {
-        const x = COURT.x + ((hash(i + 3000) * COURT.width + frame * 7) % COURT.width);
-        const y = COURT.y + ((hash(i + 3400) * COURT.height + frame * 19) % COURT.height);
-        ctx.moveTo(x, y);
-        ctx.lineTo(x - 4, y + 13);
-      }
-      ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-      for (let i = 0; i < 26; i += 1) {
-        const x = COURT.x + hash(i + 3800) * COURT.width;
-        const y = COURT.y + hash(i + 4100) * COURT.height;
-        ctx.beginPath();
-        ctx.ellipse(x, y, 7, 2.4, 0, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-      if (id === 'downpour') {
-        ctx.fillStyle = 'rgba(180,210,235,0.20)';
-        for (let i = 0; i < 10; i += 1) {
-          ctx.beginPath();
-          ctx.ellipse(COURT.x + hash(i + 4400) * COURT.width, COURT.y + hash(i + 4700) * COURT.height, 42, 9, 0, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-    } else if (id === 'snow') {
-      ctx.fillStyle = 'rgba(255,255,255,0.85)';
-      for (let i = 0; i < 170; i += 1) {
-        const x = COURT.x + ((hash(i + 5000) * COURT.width + Math.sin(frame * 0.08 + i) * 9) % COURT.width);
-        const y = COURT.y + ((hash(i + 5400) * COURT.height + frame * 3) % COURT.height);
-        ctx.beginPath();
-        ctx.arc(x, y, 1.6 + hash(i + 5800) * 1.8, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    } else if (id === 'mist') {
-      for (let i = 0; i < 5; i += 1) {
-        const y = COURT.y + 60 + i * 100 + Math.sin(frame * 0.03 + i * 2) * 8;
-        const grad = ctx.createLinearGradient(0, y - 26, 0, y + 26);
-        grad.addColorStop(0, 'rgba(255,246,224,0)');
-        grad.addColorStop(0.5, 'rgba(255,246,224,0.30)');
-        grad.addColorStop(1, 'rgba(255,246,224,0)');
-        ctx.fillStyle = grad;
-        ctx.fillRect(COURT.x, y - 26, COURT.width, 52);
-      }
-    } else if (id === 'breeze') {
-      ctx.strokeStyle = 'rgba(255,255,255,0.4)';
-      ctx.lineWidth = 2;
-      for (let i = 0; i < 7; i += 1) {
-        const y = COURT.y + 50 + i * 70;
-        ctx.beginPath();
-        for (let x = COURT.x; x < COURT.x + COURT.width; x += 40) {
-          const yy = y + Math.sin((x + frame * 6) * 0.02 + i) * 7;
-          if (x === COURT.x) ctx.moveTo(x, yy);
-          else ctx.lineTo(x, yy);
-        }
-        ctx.stroke();
-      }
-      ctx.fillStyle = 'rgba(242,177,52,0.8)';
-      for (let i = 0; i < 24; i += 1) {
-        const x = COURT.x + ((hash(i + 6000) * COURT.width + frame * 11) % COURT.width);
-        const y = COURT.y + hash(i + 6400) * COURT.height + Math.sin(frame * 0.2 + i) * 6;
-        ctx.fillRect(x, y, 4, 2.4);
-      }
-    }
-  }
-
-  function drawKitPattern(club, shirt, isKeeper) {
-    const r = PLAYER_RADIUS;
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(0, 0, r, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.fillStyle = shirt;
-    ctx.fillRect(-r, -r, r * 2, r * 2);
-    if (!isKeeper) {
-      ctx.fillStyle = club.trim;
-      if (club.pattern === 'stripes') {
-        ctx.fillRect(-r + 4, -r, 5, r * 2);
-        ctx.fillRect(r - 9, -r, 5, r * 2);
-      } else if (club.pattern === 'hoops') {
-        ctx.fillRect(-r, -6, r * 2, 5);
-        ctx.fillRect(-r, 4, r * 2, 5);
-      } else if (club.pattern === 'sash') {
-        ctx.save();
-        ctx.rotate(0.7);
-        ctx.fillRect(-r * 1.4, -3, r * 2.8, 6);
-        ctx.restore();
-      } else if (club.pattern === 'halves') {
-        ctx.fillRect(0, -r, r, r * 2);
-      } else if (club.pattern === 'checks') {
-        ctx.fillRect(-r, -4, r * 2, 4);
-        ctx.fillRect(-3, -r, 5, r * 2);
-        ctx.fillRect(6, -r, 3, r * 2);
-      }
-    }
-    ctx.restore();
-    ctx.strokeStyle = 'rgba(0,0,0,0.4)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(0, 0, r, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
-  function drawHair(player) {
-    const style = player.hair;
-    ctx.fillStyle = HAIR_COLOURS[(player.team * 5 + player.slot) % HAIR_COLOURS.length];
-    if (style === 0) {
-      ctx.beginPath();
-      ctx.arc(0, -7, 5.4, Math.PI, Math.PI * 2);
-      ctx.fill();
-    } else if (style === 1) {
-      ctx.fillRect(-1.6, -14, 3.2, 6);
-    } else if (style === 2) {
-      ctx.beginPath();
-      ctx.arc(0, -12, 2.6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(0, -7, 5.4, Math.PI, Math.PI * 2);
-      ctx.fill();
-    } else if (style === 4) {
-      for (const dx of [-4, 0, 4]) {
-        ctx.beginPath();
-        ctx.arc(dx, -10.5, 2.4, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-    if (style === 3) {
-      ctx.fillStyle = 'rgba(255,255,255,0.5)';
-      ctx.beginPath();
-      ctx.arc(-1.8, -9.5, 1.3, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  function drawPlayer(state, player, frame) {
-    const club = clubOf(state, player.team);
-    const isKeeper = player.slot === 0;
-    const shirt = isKeeper ? club.keeperShirt : club.shirt;
-    const speed = Math.hypot(player.vx, player.vy);
-    const bob = speed > 12 ? Math.sin(player.runPhase) * 1.6 : 0;
-    const sliding = player.slideT > 0.05;
-    const celebrating = state.phase === 'goal' && state.lastGoal && state.lastGoal.team === player.team;
-    const celeb = celebrating ? state.lastGoal.celebration.id : null;
-    const isScorer = celebrating && state.lastGoal.scorer === player;
-    const diving = isKeeper && state.ball.shot && state.ball.shot.team !== player.team && player.diveT > (player.diveDelay || 0);
-    ctx.fillStyle = 'rgba(0,0,0,0.30)';
-    ctx.beginPath();
-    ctx.ellipse(player.x, player.y + 14, 13, 4.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.save();
-    ctx.translate(player.x, player.y + bob * 0.3);
-    if (sliding) ctx.rotate(player.facing + Math.PI / 2);
-    if (diving) ctx.scale(1.25, 0.82);
-    ctx.strokeStyle = club.shorts;
-    ctx.lineWidth = 5;
-    ctx.lineCap = 'round';
-    const kick = speed > 12 ? Math.sin(player.runPhase) * 6 : 0;
-    ctx.beginPath();
-    ctx.moveTo(-4, 6);
-    ctx.lineTo(-5 - kick * 0.4, 14);
-    ctx.moveTo(4, 6);
-    ctx.lineTo(5 + kick * 0.4, 14);
-    ctx.stroke();
-    ctx.strokeStyle = shirt;
-    ctx.lineWidth = 4.5;
-    ctx.beginPath();
-    if (diving) {
-      const reach = player.diveTargetY > player.y ? 1 : -1;
-      ctx.moveTo(-8, -2); ctx.lineTo(-16, reach * 6);
-      ctx.moveTo(8, -2); ctx.lineTo(16, reach * 6);
-    } else if (isScorer && (celeb === 'arms-wide' || celeb === 'lantern-lift')) {
-      ctx.moveTo(-8, -2); ctx.lineTo(-20, -13);
-      ctx.moveTo(8, -2); ctx.lineTo(20, -13);
-    } else if (celebrating && (celeb === 'knee-slide' || celeb === 'huddle')) {
-      const jump = celeb === 'huddle' ? Math.abs(Math.sin(frame * 0.35 + player.slot)) * 4 : 0;
-      ctx.moveTo(-8, -2); ctx.lineTo(-14, -15 - jump);
-      ctx.moveTo(8, -2); ctx.lineTo(14, -15 - jump);
-    } else {
-      ctx.moveTo(-8, -2); ctx.lineTo(-13, 4 + kick * 0.3);
-      ctx.moveTo(8, -2); ctx.lineTo(13, 4 - kick * 0.3);
-    }
-    ctx.stroke();
-    if (isKeeper) {
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(-13, 4, 3, 0, Math.PI * 2);
-      ctx.arc(13, 4, 3, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    drawKitPattern(club, shirt, isKeeper);
-    ctx.fillStyle = SKIN_TONES[player.skin % SKIN_TONES.length];
-    ctx.beginPath();
-    ctx.arc(0, -6, 5.4, 0, Math.PI * 2);
-    ctx.fill();
-    drawHair(player);
-    text(String(player.number), 0, 5, 11, club.pattern === 'halves' && !isKeeper ? '#1c1410' : '#ffffff', 'center', '900');
-    ctx.restore();
-    if (player.starId) {
-      // The star wears a gold star above the shirt, always.
-      ctx.fillStyle = GOLD;
-      ctx.beginPath();
-      for (let k = 0; k < 10; k += 1) {
-        const angle = -Math.PI / 2 + (k * Math.PI) / 5;
-        const r = k % 2 === 0 ? 6 : 2.6;
-        const px = player.x + Math.cos(angle) * r;
-        const py = player.y - 24 + Math.sin(angle) * r;
-        if (k === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fill();
-    }
-    if (!state.bothAI && player.team === 0 && player.slot === state.activeSlot && state.phase === 'play') {
-      ctx.strokeStyle = GOLD;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(player.x, player.y, PLAYER_RADIUS + 6, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.strokeStyle = player.stamina > 30 ? '#57e389' : '#ff7a59';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(player.x, player.y, PLAYER_RADIUS + 10, -Math.PI / 2, -Math.PI / 2 + (player.stamina / 100) * Math.PI * 2);
-      ctx.stroke();
-    }
-    if (state.ball.owner === player) {
-      const star = player.starId ? starById(player.starId) : null;
-      const label = star ? `${player.number} ${player.name} · ${star.title.toUpperCase()} ${player.ovr}` : `${player.number} ${player.name} · ${player.ovr}`;
-      ctx.font = '700 12px system-ui, sans-serif';
-      const w = ctx.measureText(label).width + 14;
-      panel(player.x - w / 2, player.y - 46, w, 20, 7);
-      text(label, player.x, player.y - 35, 12, star ? GOLD : '#ffffff', 'center', '700');
-    }
-  }
-
-  function drawBall(state) {
-    const ball = state.ball;
-    const lift = ball.z * 16;
-    ctx.fillStyle = 'rgba(0,0,0,0.32)';
-    ctx.beginPath();
-    ctx.ellipse(ball.x + ball.z * 7, ball.y + 9, 8 - ball.z * 1.5, 3.2, 0, 0, Math.PI * 2);
-    ctx.fill();
-    const r = 8 + ball.z * 2.4;
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(ball.x, ball.y - lift, r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#22303f';
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
-    ctx.fillStyle = '#22303f';
-    ctx.beginPath();
-    ctx.arc(ball.x, ball.y - lift, r * 0.34, 0, Math.PI * 2);
-    ctx.fill();
-    for (let k = 0; k < 5; k += 1) {
-      const a = (k * Math.PI * 2) / 5 + 0.4;
-      ctx.beginPath();
-      ctx.arc(ball.x + Math.cos(a) * r * 0.62, ball.y - lift + Math.sin(a) * r * 0.62, r * 0.16, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
   function formatClock(seconds) {
     const total = Math.floor(seconds);
     const m = Math.floor(total / 60);
@@ -1199,6 +762,443 @@ export function createRenderer(canvas) {
     text(roundLabel, 380, 256, 12.5, '#ffffff', 'center', '800');
     text(`${s.weather.name} · ${stadiumById(s.stadiumId).name}`, 380, 290, 11, '#f5d9a8', 'center', '600');
     drawWeather(state, frame);
+  }
+
+  function drawSky(state, frame) {
+    const stadium = stadiumById(state.stadiumId);
+    const grad = ctx.createLinearGradient(0, 0, 0, COURT.y + COURT.height);
+    grad.addColorStop(0, stadium.skyTop);
+    grad.addColorStop(1, stadium.skyBottom);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, CANVAS.width, CANVAS.height);
+    // Paper grain over the sky.
+    ctx.fillStyle = 'rgba(120,85,40,0.10)';
+    for (let i = 0; i < 220; i += 1) {
+      ctx.fillRect(hash(i) * CANVAS.width, hash(i + 400) * 130, 2, 2);
+    }
+    if (state.weather.id === 'starlight') {
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      for (let i = 0; i < 90; i += 1) {
+        ctx.fillRect(hash(i + 900) * CANVAS.width, hash(i + 1200) * 120, 2, 2);
+      }
+    }
+    if (state.weather.id === 'golden') {
+      const sun = ctx.createRadialGradient(1120, 40, 4, 1120, 40, 190);
+      sun.addColorStop(0, 'rgba(255,240,180,0.8)');
+      sun.addColorStop(1, 'rgba(255,240,180,0)');
+      ctx.fillStyle = sun;
+      ctx.fillRect(880, 0, 400, 240);
+    }
+    // Three strings of festival lanterns sagging over the pitch.
+    for (let row = 0; row < 3; row += 1) {
+      const baseY = 104 + row * 4;
+      ctx.strokeStyle = 'rgba(60,35,10,0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let x = 0; x <= CANVAS.width; x += 32) {
+        const sag = Math.sin((x / CANVAS.width) * Math.PI * 3 + row) * 7;
+        if (x === 0) ctx.moveTo(x, baseY + sag);
+        else ctx.lineTo(x, baseY + sag);
+      }
+      ctx.stroke();
+      for (let i = 0; i < 22; i += 1) {
+        const x = 24 + i * 58 + row * 18;
+        const sag = Math.sin((x / CANVAS.width) * Math.PI * 3 + row) * 7;
+        drawLantern(x, baseY + sag + 9, 7, LANTERN_COLOURS[(i + row * 2) % LANTERN_COLOURS.length], true, frame * 0.05 + i);
+      }
+    }
+  }
+
+  function drawStands(state, frame) {
+    const stadium = stadiumById(state.stadiumId);
+    ctx.fillStyle = 'rgba(70,45,20,0.92)';
+    ctx.fillRect(0, 124, COURT.x - 6, COURT.height + 30);
+    ctx.fillRect(COURT.x + COURT.width + 6, 124, CANVAS.width - COURT.x - COURT.width - 6, COURT.height + 30);
+    const bounce = state.crowd * 4;
+    const clubs = [clubOf(state, 0), clubOf(state, 1)];
+    for (const side of [0, 1]) {
+      const baseX = side === 0 ? 8 : COURT.x + COURT.width + 14;
+      for (let row = 0; row < 15; row += 1) {
+        for (let col = 0; col < 4; col += 1) {
+          const i = side * 200 + row * 4 + col;
+          const x = baseX + col * 19 + (row % 2) * 7;
+          const y = 168 + row * 32 + Math.sin(frame * 0.25 + i * 1.3) * bounce * 0.4;
+          ctx.fillStyle = SKIN_TONES[Math.floor(hash(i) * SKIN_TONES.length)];
+          ctx.beginPath();
+          ctx.arc(x, y, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = hash(i + 50) > 0.5 ? clubs[side].shirt : clubs[1 - side].shirt;
+          ctx.fillRect(x - 5, y + 5, 10, 7);
+        }
+      }
+      // Marigold garland down the stand front.
+      for (let i = 0; i < 14; i += 1) {
+        ctx.fillStyle = i % 2 ? '#f2b134' : '#f07d18';
+        ctx.beginPath();
+        ctx.arc(baseX + 38, 170 + i * 34, 3.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const flagX = side === 0 ? 12 : CANVAS.width - 76;
+      ctx.fillStyle = clubs[side].shirt;
+      ctx.fillRect(flagX, 130, 64, 30);
+      ctx.fillStyle = clubs[side].trim;
+      ctx.fillRect(flagX, 142, 64, 6);
+      text(clubs[side].short, flagX + 32, 145, 16, '#ffffff', 'center', '900');
+    }
+    // The home banner hangs over the far touchline.
+    ctx.fillStyle = 'rgba(255,246,224,0.92)';
+    ctx.fillRect(430, 124, 420, 20);
+    text(stadium.banner, 640, 134, 13, '#7a3b12', 'center', '900');
+  }
+
+  function drawCourt(state) {
+    drawSky(state, 0);
+    const bandW = COURT.width / 10;
+    for (let i = 0; i < 10; i += 1) {
+      ctx.fillStyle = i % 2 === 0 ? '#2f9e6b' : '#27875c';
+      ctx.fillRect(COURT.x + i * bandW, COURT.y, bandW, COURT.height);
+    }
+    // Festival confetti flecks pressed into the turf.
+    for (let i = 0; i < 260; i += 1) {
+      ctx.fillStyle = LANTERN_COLOURS[i % LANTERN_COLOURS.length] + '55';
+      ctx.fillRect(COURT.x + hash(i + 2000) * COURT.width, COURT.y + hash(i + 2400) * COURT.height, 3, 2);
+    }
+    const centreX = COURT.x + COURT.width / 2;
+    const centreY = goalCentreY();
+    ctx.fillStyle = 'rgba(255,217,77,0.16)';
+    ctx.beginPath();
+    ctx.arc(centreX, centreY, 66, 0, Math.PI * 2);
+    ctx.fill();
+    drawLantern(centreX, centreY - 8, 20, '#e8483f', true, 0);
+    text('LANTERN STREET LEAGUE', centreX, centreY + 30, 11, 'rgba(255,246,224,0.85)', 'center', '800');
+    ctx.strokeStyle = 'rgba(255,250,238,0.94)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(COURT.x, COURT.y, COURT.width, COURT.height);
+    ctx.beginPath();
+    ctx.moveTo(centreX, COURT.y);
+    ctx.lineTo(centreX, COURT.y + COURT.height);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(centreX, centreY, 74, 0, Math.PI * 2);
+    ctx.stroke();
+    for (const side of [-1, 1]) {
+      const goalX = side < 0 ? COURT.x : COURT.x + COURT.width;
+      ctx.beginPath();
+      ctx.arc(goalX, centreY, 118, side < 0 ? -Math.PI / 2 : Math.PI / 2, side < 0 ? Math.PI / 2 : Math.PI * 1.5);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,250,238,0.94)';
+      ctx.beginPath();
+      ctx.arc(goalX - side * 168, centreY, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(goalX - side * 64, centreY, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    drawGoal(COURT.x, -1);
+    drawGoal(COURT.x + COURT.width, 1);
+  }
+
+  function drawGoal(lineX, outward) {
+    const centreY = goalCentreY();
+    const x0 = outward < 0 ? lineX - GOAL.depth : lineX;
+    ctx.fillStyle = 'rgba(255,250,238,0.22)';
+    ctx.fillRect(x0, centreY - GOAL.mouth / 2, GOAL.depth, GOAL.mouth);
+    ctx.strokeStyle = 'rgba(255,250,238,0.5)';
+    ctx.lineWidth = 1;
+    for (let i = 1; i < 6; i += 1) {
+      ctx.beginPath();
+      ctx.moveTo(x0 + (GOAL.depth / 6) * i, centreY - GOAL.mouth / 2);
+      ctx.lineTo(x0 + (GOAL.depth / 6) * i, centreY + GOAL.mouth / 2);
+      ctx.stroke();
+    }
+    for (let i = 1; i < 9; i += 1) {
+      const y = centreY - GOAL.mouth / 2 + (GOAL.mouth / 9) * i;
+      ctx.beginPath();
+      ctx.moveTo(x0, y);
+      ctx.lineTo(x0 + GOAL.depth, y);
+      ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(255,217,77,0.4)';
+    ctx.fillRect(x0, centreY - GOAL.mouth / 2, GOAL.depth, 16);
+    ctx.fillRect(x0, centreY + GOAL.mouth / 2 - 16, GOAL.depth, 16);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(lineX, centreY - GOAL.mouth / 2);
+    ctx.lineTo(lineX, centreY + GOAL.mouth / 2);
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    for (const postY of [centreY - GOAL.mouth / 2, centreY + GOAL.mouth / 2]) {
+      ctx.beginPath();
+      ctx.arc(lineX, postY, GOAL.postRadius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawWeather(state, frame) {
+    const id = state.weather.id;
+    if (id === 'rain' || id === 'downpour') {
+      const drops = id === 'rain' ? 130 : 230;
+      ctx.strokeStyle = 'rgba(210,230,255,0.55)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (let i = 0; i < drops; i += 1) {
+        const x = COURT.x + ((hash(i + 3000) * COURT.width + frame * 7) % COURT.width);
+        const y = COURT.y + ((hash(i + 3400) * COURT.height + frame * 19) % COURT.height);
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - 4, y + 13);
+      }
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+      for (let i = 0; i < 26; i += 1) {
+        const x = COURT.x + hash(i + 3800) * COURT.width;
+        const y = COURT.y + hash(i + 4100) * COURT.height;
+        ctx.beginPath();
+        ctx.ellipse(x, y, 7, 2.4, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (id === 'downpour') {
+        ctx.fillStyle = 'rgba(180,210,235,0.20)';
+        for (let i = 0; i < 10; i += 1) {
+          ctx.beginPath();
+          ctx.ellipse(COURT.x + hash(i + 4400) * COURT.width, COURT.y + hash(i + 4700) * COURT.height, 42, 9, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    } else if (id === 'snow') {
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      for (let i = 0; i < 170; i += 1) {
+        const x = COURT.x + ((hash(i + 5000) * COURT.width + Math.sin(frame * 0.08 + i) * 9) % COURT.width);
+        const y = COURT.y + ((hash(i + 5400) * COURT.height + frame * 3) % COURT.height);
+        ctx.beginPath();
+        ctx.arc(x, y, 1.6 + hash(i + 5800) * 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (id === 'mist') {
+      for (let i = 0; i < 5; i += 1) {
+        const y = COURT.y + 60 + i * 100 + Math.sin(frame * 0.03 + i * 2) * 8;
+        const grad = ctx.createLinearGradient(0, y - 26, 0, y + 26);
+        grad.addColorStop(0, 'rgba(255,246,224,0)');
+        grad.addColorStop(0.5, 'rgba(255,246,224,0.30)');
+        grad.addColorStop(1, 'rgba(255,246,224,0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(COURT.x, y - 26, COURT.width, 52);
+      }
+    } else if (id === 'breeze') {
+      ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 7; i += 1) {
+        const y = COURT.y + 50 + i * 70;
+        ctx.beginPath();
+        for (let x = COURT.x; x < COURT.x + COURT.width; x += 40) {
+          const yy = y + Math.sin((x + frame * 6) * 0.02 + i) * 7;
+          if (x === COURT.x) ctx.moveTo(x, yy);
+          else ctx.lineTo(x, yy);
+        }
+        ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(242,177,52,0.8)';
+      for (let i = 0; i < 24; i += 1) {
+        const x = COURT.x + ((hash(i + 6000) * COURT.width + frame * 11) % COURT.width);
+        const y = COURT.y + hash(i + 6400) * COURT.height + Math.sin(frame * 0.2 + i) * 6;
+        ctx.fillRect(x, y, 4, 2.4);
+      }
+    }
+  }
+
+  function drawKitPattern(club, shirt, isKeeper) {
+    const r = PLAYER_RADIUS;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = shirt;
+    ctx.fillRect(-r, -r, r * 2, r * 2);
+    if (!isKeeper) {
+      ctx.fillStyle = club.trim;
+      if (club.pattern === 'stripes') {
+        ctx.fillRect(-r + 4, -r, 5, r * 2);
+        ctx.fillRect(r - 9, -r, 5, r * 2);
+      } else if (club.pattern === 'hoops') {
+        ctx.fillRect(-r, -6, r * 2, 5);
+        ctx.fillRect(-r, 4, r * 2, 5);
+      } else if (club.pattern === 'sash') {
+        ctx.save();
+        ctx.rotate(0.7);
+        ctx.fillRect(-r * 1.4, -3, r * 2.8, 6);
+        ctx.restore();
+      } else if (club.pattern === 'halves') {
+        ctx.fillRect(0, -r, r, r * 2);
+      } else if (club.pattern === 'checks') {
+        ctx.fillRect(-r, -4, r * 2, 4);
+        ctx.fillRect(-3, -r, 5, r * 2);
+        ctx.fillRect(6, -r, 3, r * 2);
+      }
+    }
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(0,0,0,0.4)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  function drawHair(player) {
+    const style = player.hair;
+    ctx.fillStyle = HAIR_COLOURS[(player.team * 5 + player.slot) % HAIR_COLOURS.length];
+    if (style === 0) {
+      ctx.beginPath();
+      ctx.arc(0, -7, 5.4, Math.PI, Math.PI * 2);
+      ctx.fill();
+    } else if (style === 1) {
+      ctx.fillRect(-1.6, -14, 3.2, 6);
+    } else if (style === 2) {
+      ctx.beginPath();
+      ctx.arc(0, -12, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, -7, 5.4, Math.PI, Math.PI * 2);
+      ctx.fill();
+    } else if (style === 4) {
+      for (const dx of [-4, 0, 4]) {
+        ctx.beginPath();
+        ctx.arc(dx, -10.5, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    if (style === 3) {
+      ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      ctx.beginPath();
+      ctx.arc(-1.8, -9.5, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawPlayer(state, player, frame) {
+    const club = clubOf(state, player.team);
+    const isKeeper = player.slot === 0;
+    const shirt = isKeeper ? club.keeperShirt : club.shirt;
+    const speed = Math.hypot(player.vx, player.vy);
+    const bob = speed > 12 ? Math.sin(player.runPhase) * 1.6 : 0;
+    const sliding = player.slideT > 0.05;
+    const celebrating = state.phase === 'goal' && state.lastGoal && state.lastGoal.team === player.team;
+    const celeb = celebrating ? state.lastGoal.celebration.id : null;
+    const isScorer = celebrating && state.lastGoal.scorer === player;
+    const diving = isKeeper && state.ball.shot && state.ball.shot.team !== player.team && player.diveT > (player.diveDelay || 0);
+    ctx.fillStyle = 'rgba(0,0,0,0.30)';
+    ctx.beginPath();
+    ctx.ellipse(player.x, player.y + 14, 13, 4.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.save();
+    ctx.translate(player.x, player.y + bob * 0.3);
+    if (sliding) ctx.rotate(player.facing + Math.PI / 2);
+    if (diving) ctx.scale(1.25, 0.82);
+    ctx.strokeStyle = club.shorts;
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    const kick = speed > 12 ? Math.sin(player.runPhase) * 6 : 0;
+    ctx.beginPath();
+    ctx.moveTo(-4, 6);
+    ctx.lineTo(-5 - kick * 0.4, 14);
+    ctx.moveTo(4, 6);
+    ctx.lineTo(5 + kick * 0.4, 14);
+    ctx.stroke();
+    ctx.strokeStyle = shirt;
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    if (diving) {
+      const reach = player.diveTargetY > player.y ? 1 : -1;
+      ctx.moveTo(-8, -2); ctx.lineTo(-16, reach * 6);
+      ctx.moveTo(8, -2); ctx.lineTo(16, reach * 6);
+    } else if (isScorer && (celeb === 'arms-wide' || celeb === 'lantern-lift')) {
+      ctx.moveTo(-8, -2); ctx.lineTo(-20, -13);
+      ctx.moveTo(8, -2); ctx.lineTo(20, -13);
+    } else if (celebrating && (celeb === 'knee-slide' || celeb === 'huddle')) {
+      const jump = celeb === 'huddle' ? Math.abs(Math.sin(frame * 0.35 + player.slot)) * 4 : 0;
+      ctx.moveTo(-8, -2); ctx.lineTo(-14, -15 - jump);
+      ctx.moveTo(8, -2); ctx.lineTo(14, -15 - jump);
+    } else {
+      ctx.moveTo(-8, -2); ctx.lineTo(-13, 4 + kick * 0.3);
+      ctx.moveTo(8, -2); ctx.lineTo(13, 4 - kick * 0.3);
+    }
+    ctx.stroke();
+    if (isKeeper) {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-13, 4, 3, 0, Math.PI * 2);
+      ctx.arc(13, 4, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    drawKitPattern(club, shirt, isKeeper);
+    ctx.fillStyle = SKIN_TONES[player.skin % SKIN_TONES.length];
+    ctx.beginPath();
+    ctx.arc(0, -6, 5.4, 0, Math.PI * 2);
+    ctx.fill();
+    drawHair(player);
+    text(String(player.number), 0, 5, 11, club.pattern === 'halves' && !isKeeper ? '#1c1410' : '#ffffff', 'center', '900');
+    ctx.restore();
+    if (player.starId) {
+      // The star wears a gold star above the shirt, always.
+      ctx.fillStyle = GOLD;
+      ctx.beginPath();
+      for (let k = 0; k < 10; k += 1) {
+        const angle = -Math.PI / 2 + (k * Math.PI) / 5;
+        const r = k % 2 === 0 ? 6 : 2.6;
+        const px = player.x + Math.cos(angle) * r;
+        const py = player.y - 24 + Math.sin(angle) * r;
+        if (k === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+    if (!state.bothAI && player.team === 0 && player.slot === state.activeSlot && state.phase === 'play') {
+      ctx.strokeStyle = GOLD;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, PLAYER_RADIUS + 6, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = player.stamina > 30 ? '#57e389' : '#ff7a59';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, PLAYER_RADIUS + 10, -Math.PI / 2, -Math.PI / 2 + (player.stamina / 100) * Math.PI * 2);
+      ctx.stroke();
+    }
+    if (state.ball.owner === player) {
+      const star = player.starId ? starById(player.starId) : null;
+      const label = star ? `${player.number} ${player.name} · ${star.title.toUpperCase()} ${player.ovr}` : `${player.number} ${player.name} · ${player.ovr}`;
+      ctx.font = '700 12px system-ui, sans-serif';
+      const w = ctx.measureText(label).width + 14;
+      panel(player.x - w / 2, player.y - 46, w, 20, 7);
+      text(label, player.x, player.y - 35, 12, star ? GOLD : '#ffffff', 'center', '700');
+    }
+  }
+
+  function drawBall(state) {
+    const ball = state.ball;
+    const lift = ball.z * 16;
+    ctx.fillStyle = 'rgba(0,0,0,0.32)';
+    ctx.beginPath();
+    ctx.ellipse(ball.x + ball.z * 7, ball.y + 9, 8 - ball.z * 1.5, 3.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    const r = 8 + ball.z * 2.4;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y - lift, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#22303f';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.fillStyle = '#22303f';
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y - lift, r * 0.34, 0, Math.PI * 2);
+    ctx.fill();
+    for (let k = 0; k < 5; k += 1) {
+      const a = (k * Math.PI * 2) / 5 + 0.4;
+      ctx.beginPath();
+      ctx.arc(ball.x + Math.cos(a) * r * 0.62, ball.y - lift + Math.sin(a) * r * 0.62, r * 0.16, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   function draw(state, screen, world, frame, view = {}) {

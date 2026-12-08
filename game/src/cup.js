@@ -291,6 +291,7 @@ export function createCup(random) {
   // their fixture, every other fixture is simulated, and tables,
   // bracket, season totals, medals and the next fixture update.
   cup.completeRound = function completeRound(random, playerResult, facts) {
+    if (cup.finished) return cup;
     const roundIndex = cup.roundIndex;
     const round = CUP_ROUNDS[roundIndex];
     const fixtures = cup.roundFixtures(roundIndex);
@@ -335,9 +336,9 @@ export function createCup(random) {
           ? `${CLUBS[PLAYER_CLUB_INDEX].name} are through to the quarter-finals.`
           : `${CLUBS[PLAYER_CLUB_INDEX].name} go out in the group stage.`;
         if (!qualified) {
+          // Play the knockouts out so the bracket still crowns a
+          // champion: each round cascades into the next.
           cup.roundIndex = 3;
-          cup.completeRound(random, null, null);
-          cup.completeRound(random, null, null);
           cup.completeRound(random, null, null);
           cup.finished = true;
           return cup;
@@ -356,7 +357,6 @@ export function createCup(random) {
         : `${CLUBS[PLAYER_CLUB_INDEX].name} fall at the quarter-final.`;
       if (!playerWon) {
         cup.roundIndex = 4;
-        cup.completeRound(random, null, null);
         cup.completeRound(random, null, null);
         cup.finished = true;
         return cup;

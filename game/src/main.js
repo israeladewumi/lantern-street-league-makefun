@@ -12,17 +12,17 @@ import { CLUBS, PLAYER_CLUB_INDEX } from './clubs.js';
 import { createCup } from './cup.js';
 import { createLeague } from './league.js';
 import { medalsForGolden, medalsForShootout, medalsForTraining } from './medals.js';
+import { createWorld } from './world.js';
+import { createShootout } from './shootout.js';
+import { STADIUMS } from './stadiums.js';
+import { CHALLENGES, judgeChallenge } from './training.js';
 import { createRandom } from './random.js';
+import { ACTION_PAUSE, ACTION_RESTART, ACTION_START, createInput } from './input.js';
 import {
   createRenderer, SCREEN_CUPHUB, SCREEN_FULLTIME, SCREEN_LEAGUEHUB,
   SCREEN_PAUSED, SCREEN_PLAY, SCREEN_SHOOTOUT, SCREEN_TITLE,
 } from './render.js';
 import { resultForFixture, stageShot, startFixture } from './shots.js';
-import { createShootout } from './shootout.js';
-import { STADIUMS } from './stadiums.js';
-import { CHALLENGES, judgeChallenge } from './training.js';
-import { createWorld } from './world.js';
-import { ACTION_PAUSE, ACTION_RESTART, ACTION_START, createInput } from './input.js';
 
 const MAX_FRAME = 0.25;
 const SHOT_FRAME = 24;

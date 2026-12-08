@@ -47,9 +47,17 @@ export function createShootout(random, options = {}) {
   function keeperRead(zone, power) {
     const skill = 0.72 + weather.keeperDelta;
     const cornerFactor = 0.72 + Math.abs(zone.across) * 0.95;
-    const readError = (1 - skill) * random.range(-0.40, 0.40) * cornerFactor;
     const target = 0.5 + zone.across + random.range(-1, 1) * (power >= POWER.sweetLo && power <= POWER.sweetHi ? 0.024 : 0.05);
-    return { target, dive: Math.max(0.02, Math.min(0.98, target + readError)) };
+    // A shootout keeper commits: nearly half the time the dive is
+    // a guess at a side, the rest a read with real error in it.
+    let dive;
+    if (random.chance(0.52)) {
+      dive = 0.5 + (random.chance(0.5) ? -0.30 : 0.30) + random.range(-0.05, 0.05);
+    } else {
+      const readError = (1 - skill) * random.range(-1, 1) * 0.5 * cornerFactor;
+      dive = target + readError;
+    }
+    return { target, dive: Math.max(0.02, Math.min(0.98, dive)) };
   }
 
   // Strike one penalty for the team whose turn it is. Returns the
@@ -60,7 +68,9 @@ export function createShootout(random, options = {}) {
     const { target, dive } = keeperRead(zone, power);
     const skied = power >= POWER.skyAt;
     const inMouth = Math.abs(target - 0.5) < 0.5;
-    const reach = Math.max(0.10, 0.28 - zone.height * 0.13);
+    // Reach shrinks as the ball rises and as pace beats the dive:
+    // top-bin penalties are the hardest to keep out.
+    const reach = (0.175 - zone.height * 0.08) * (power > 0.9 ? 0.8 : 1);
     const saved = inMouth && !skied && Math.abs(target - dive) < reach;
     const post = inMouth && !skied && !saved && Math.abs(Math.abs(target - 0.5) - 0.5) < 0.03;
     const goal = inMouth && !skied && !saved && !post;
@@ -104,6 +114,11 @@ export function createShootout(random, options = {}) {
       }
     } else if (ta === tb && a !== b) {
       state.winner = a > b ? 0 : 1;
+      state.phase = 'done';
+      return;
+    } else if (ta >= 15 && tb >= 15) {
+      // A marathon shootout is settled on style, the festival way.
+      state.winner = state.style[0] >= state.style[1] ? 0 : 1;
       state.phase = 'done';
       return;
     }
