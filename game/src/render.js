@@ -145,7 +145,7 @@ export function createRenderer(canvas) {
     const s1 = state.stats[1];
     if (shootout) {
       text(`Pens scored ${shootout.scored[0]} of ${shootout.taken[0]}`, 316, 27, 12.5, '#ffe9c4', 'left', '600');
-      text(`Top-bin pens pay x3 style`, 316, 47, 12.5, '#ffe9c4', 'left', '600');
+      text(`Top bins pay x3`, 316, 47, 12.5, '#ffe9c4', 'left', '600');
       text('Best of 5 · sudden death if level', 316, 67, 11, '#cbb28a', 'left', '500');
       text(`Pens scored ${shootout.scored[1]} of ${shootout.taken[1]}`, 964, 27, 12.5, '#ffe9c4', 'right', '600');
       text(`Keeper reads the corners`, 964, 47, 12.5, '#ffe9c4', 'right', '600');
@@ -541,7 +541,10 @@ export function createRenderer(canvas) {
     text(headline, 640, 172, 27, GOLD, 'center', '900');
     if (isFinal && (state.winner === 0 || tiebreakChampion === 0)) {
       drawTrophy(640, 206, 0.85);
-      for (let i = 0; i < 7; i += 1) drawLantern(430 + i * 70, 196, 10, LANTERN_COLOURS[i % LANTERN_COLOURS.length], true, i);
+      drawLantern(556, 206, 9, LANTERN_COLOURS[0], true, 0);
+      drawLantern(724, 206, 9, LANTERN_COLOURS[3], true, 2);
+      drawLantern(492, 206, 7, LANTERN_COLOURS[1], true, 1);
+      drawLantern(788, 206, 7, LANTERN_COLOURS[4], true, 3);
     }
     text(`${clubs[0].short} ${state.score[0]} - ${state.score[1]} ${clubs[1].short}`, 640, isFinal ? 252 : 208, 36, '#ffffff', 'center', '900');
     const reason = tiebreakChampion !== null
@@ -1236,6 +1239,7 @@ export function createRenderer(canvas) {
     const panelScreen = [SCREEN_CUPHUB, SCREEN_LEAGUEHUB, SCREEN_FULLTIME, SCREEN_TITLE].includes(screen);
     drawCourt(state);
     drawStands(state, frame, !panelScreen);
+    if (!panelScreen) drawGarland(frame);
     if (screen === SCREEN_SHOOTOUT) {
       drawShootout(state, world, view, frame);
     } else if (!panelScreen) {
@@ -1248,7 +1252,6 @@ export function createRenderer(canvas) {
     }
     drawScoreboard(state, world, view, screen);
     drawHookBanner(state);
-    if (!panelScreen) drawGarland(frame);
     if (screen !== SCREEN_SHOOTOUT) drawGoalBanner(state);
     if (screen === SCREEN_PLAY) {
       drawStyleToast(state);
