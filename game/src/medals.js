@@ -1,7 +1,9 @@
-// The medal wall: sixty honours across finishing, style,
-// teamwork, defence, drama, the cup, the weather and the other
-// modes. Every condition reads numbers the match, the season or
-// the mode actually produced; the hub screen shows the wall
+// The medal wall: eighty-four honours across finishing, style,
+// teamwork, defence, drama, the cup, the weather, the other
+// modes and the version-4 systems (worked moves, curl, crosses
+// and headers, set pieces, cards, the pressing trap and the
+// crowd). Every condition reads numbers the match, the season
+// or the mode actually produced; the hub screen shows the wall
 // filling in and the full-time screen names the new unlocks.
 
 export const MEDALS = [
@@ -65,6 +67,30 @@ export const MEDALS = [
   { id: 'shootout-perfect', name: 'Perfect Five', hint: 'Score all 5 shootout penalties' },
   { id: 'golden-sprinter', name: 'Golden Sprinter', hint: 'Win Golden Goal inside 30 seconds' },
   { id: 'training-star', name: 'Training Star', hint: 'Beat a Training Yard target score' },
+  { id: 'worked-move', name: 'Worked Move', hint: 'Score after a move of 3+ passes' },
+  { id: 'worked-move-brace', name: 'Move Weaver', hint: 'Two worked-move goals in one match' },
+  { id: 'long-move', name: 'Long Move', hint: 'Score after a move of 7+ passes' },
+  { id: 'curl-goal', name: 'Curl Artist', hint: 'Score a curled finish' },
+  { id: 'curl-brace', name: 'Bend It Twice', hint: 'Two curled goals in one match' },
+  { id: 'header-goal', name: 'Far-Post Header', hint: 'Score a header from a cross' },
+  { id: 'cross-king', name: 'Cross King', hint: 'Swing 5 crosses in one match' },
+  { id: 'corner-goal', name: 'Corner Routine', hint: 'Score from a corner kick' },
+  { id: 'free-kick-goal', name: 'Over The Wall', hint: 'Score a direct free kick' },
+  { id: 'set-piece-double', name: 'Set-Piece Double', hint: 'Corner and free-kick goals in one season' },
+  { id: 'press-trap', name: 'Press Trap', hint: 'Win the ball with the two-man press' },
+  { id: 'press-trap-3', name: 'Trap Masters', hint: 'Three press-trap turnovers in one match' },
+  { id: 'crowd-surge-goal', name: 'Full Voice', hint: 'Score with the crowd at full voice' },
+  { id: 'crowd-peak', name: 'Festival Roar', hint: 'Raise the crowd meter to full' },
+  { id: 'rebound-goal', name: 'Follow It In', hint: 'Score after a parried save in the same attack' },
+  { id: 'clean-discipline', name: 'Clean Discipline', hint: 'Win a match with no cards' },
+  { id: 'six-man-win', name: 'Six-Man Win', hint: 'Win after a red card in your team' },
+  { id: 'man-advantage', name: 'Man Advantage', hint: 'Win against a team reduced to six' },
+  { id: 'pass-60', name: 'Passing School', hint: 'Complete 60 passes in one match' },
+  { id: 'pass-90', name: 'Metronome', hint: 'Complete 90 passes in one match' },
+  { id: 'worked-season', name: 'Move Season', hint: 'Five worked-move goals in one season' },
+  { id: 'header-season', name: 'Aerial Season', hint: 'Three headed goals in one season' },
+  { id: 'corner-season', name: 'Corner Season', hint: 'Win 8 corners in one season' },
+  { id: 'seven-man-rout', name: 'Seven-Man Rout', hint: 'Win by four goals with all seven on' },
 ];
 
 // Check one finished player match against the wall. Facts come
@@ -134,6 +160,30 @@ export function medalsForMatch(facts, context, alreadyEarned) {
   award('snow-winner', facts.won && facts.weatherId === 'snow');
   award('breeze-winner', facts.won && (facts.weatherId === 'breeze' || facts.weatherId === 'mist'));
   award('weather-season', (season.weathersScored || 0) >= 3);
+  award('worked-move', (facts.workedMoveGoals || 0) >= 1);
+  award('worked-move-brace', (facts.workedMoveGoals || 0) >= 2);
+  award('long-move', (facts.bestMovePasses || 0) >= 7 && (facts.workedMoveGoals || 0) >= 1);
+  award('curl-goal', (facts.curlGoals || 0) >= 1);
+  award('curl-brace', (facts.curlGoals || 0) >= 2);
+  award('header-goal', (facts.headerGoals || 0) >= 1);
+  award('cross-king', (facts.crosses || 0) >= 5);
+  award('corner-goal', (facts.cornerGoals || 0) >= 1);
+  award('free-kick-goal', (facts.freeKickGoals || 0) >= 1);
+  award('set-piece-double', (season.cornerGoals || 0) >= 1 && (season.freeKickGoals || 0) >= 1);
+  award('press-trap', (facts.pressTurnovers || 0) >= 1);
+  award('press-trap-3', (facts.pressTurnovers || 0) >= 3);
+  award('crowd-surge-goal', (facts.crowdSurgeGoals || 0) >= 1);
+  award('crowd-peak', (facts.crowdPeak || 0) >= 0.99);
+  award('rebound-goal', (facts.rebounds || 0) >= 1 && facts.won);
+  award('clean-discipline', facts.won && (facts.yellows || 0) === 0 && (facts.reds || 0) === 0);
+  award('six-man-win', facts.won && (facts.reds || 0) >= 1);
+  award('man-advantage', facts.won && (facts.opponentReds || 0) >= 1);
+  award('pass-60', facts.passes >= 60);
+  award('pass-90', facts.passes >= 90);
+  award('worked-season', (season.workedMoveGoals || 0) >= 5);
+  award('header-season', (season.headerGoals || 0) >= 3);
+  award('corner-season', (season.corners || 0) >= 8);
+  award('seven-man-rout', facts.won && facts.goalsFor - facts.conceded >= 4 && (facts.reds || 0) === 0);
   return earned;
 }
 

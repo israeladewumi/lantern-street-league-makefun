@@ -1,0 +1,122 @@
+--- V4 AI-vs-AI, Pro, mirror 2-3-1, clear (20 matches) ---
+{"seed":1,"score":[3,3],"clock":210,"reason":"golden-goal-expired","poss":[46,54],"passes":[241,210],"shots":[15,11],"style":[1315000,725000],"goals":6,"corners":1,"crosses":1,"headers":0,"worked":0,"press":22,"cards":1,"reds":0,"passesPerGoal":75.16666666666667}
+{"seed":2,"score":[2,5],"clock":106.2,"reason":"first-to-five","poss":[49,51],"passes":[125,121],"shots":[10,8],"style":[450000,4000000],"goals":7,"corners":0,"crosses":1,"headers":0,"worked":1,"press":11,"cards":0,"reds":0,"passesPerGoal":35.142857142857146}
+{"seed":3,"score":[3,1],"clock":180,"reason":"full-time","poss":[53,47],"passes":[195,197],"shots":[11,6],"style":[1600000,1375000],"goals":4,"corners":0,"crosses":0,"headers":0,"worked":1,"press":22,"cards":1,"reds":0,"passesPerGoal":98}
+{"seed":4,"score":[3,2],"clock":180,"reason":"full-time","poss":[49,51],"passes":[192,192],"shots":[7,10],"style":[1600000,1290000],"goals":5,"corners":0,"crosses":0,"headers":0,"worked":0,"press":18,"cards":1,"reds":0,"passesPerGoal":76.8}
+{"seed":5,"score":[2,1],"clock":196,"reason":"golden-goal","poss":[50,50],"passes":[217,217],"shots":[9,11],"style":[1250000,395000],"goals":3,"corners":1,"crosses":2,"headers":1,"worked":0,"press":33,"cards":1,"reds":0,"passesPerGoal":144.66666666666666}
+{"seed":6,"score":[5,3],"clock":161.2,"reason":"first-to-five","poss":[55,45],"passes":[162,165],"shots":[13,9],"style":[2625000,1750000],"goals":8,"corners":2,"crosses":6,"headers":0,"worked":1,"press":19,"cards":0,"reds":0,"passesPerGoal":40.875}
+{"seed":7,"score":[5,2],"clock":124.7,"reason":"first-to-five","poss":[56,44],"passes":[143,150],"shots":[8,6],"style":[3410000,750000],"goals":7,"corners":0,"crosses":0,"headers":0,"worked":0,"press":21,"cards":0,"reds":0,"passesPerGoal":41.857142857142854}
+{"seed":8,"score":[3,1],"clock":180,"reason":"full-time","poss":[50,50],"passes":[187,191],"shots":[7,9],"style":[2050000,395000],"goals":4,"corners":0,"crosses":2,"headers":0,"worked":1,"press":21,"cards":2,"reds":0,"passesPerGoal":94.5}
+{"seed":9,"score":[5,1],"clock":159.3,"reason":"first-to-five","poss":[48,52],"passes":[163,166],"shots":[16,4],"style":[2385000,265000],"goals":6,"corners":0,"crosses":0,"headers":0,"worked":0,"press":16,"cards":2,"reds":0,"passesPerGoal":54.833333333333336}
+{"seed":10,"score":[2,5],"clock":135.5,"reason":"first-to-five","poss":[47,53],"passes":[157,156],"shots":[8,9],"style":[590000,2465000],"goals":7,"corners":1,"crosses":5,"headers":2,"worked":0,"press":17,"cards":1,"reds":0,"passesPerGoal":44.714285714285715}
+{"seed":11,"score":[2,3],"clock":180,"reason":"full-time","poss":[55,45],"passes":[206,178],"shots":[7,13],"style":[450000,1925000],"goals":5,"corners":0,"crosses":1,"headers":0,"worked":0,"press":21,"cards":0,"reds":0,"passesPerGoal":76.8}
+{"seed":12,"score":[3,2],"clock":186.7,"reason":"golden-goal","poss":[50,50],"passes":[200,205],"shots":[11,9],"style":[1185000,1050000],"goals":5,"corners":0,"crosses":0,"headers":0,"worked":0,"press":26,"cards":1,"reds":0,"passesPerGoal":81}
+{"seed":13,"score":[3,2],"clock":180,"reason":"full-time","poss":[50,50],"passes":[214,201],"shots":[10,6],"style":[3020000,750000],"goals":5,"corners":0,"crosses":1,"headers":1,"worked":2,"press":25,"cards":0,"reds":0,"passesPerGoal":83}
+{"seed":14,"score":[1,2],"clock":183.8,"reason":"golden-goal","poss":[51,49],"passes":[188,208],"shots":[7,9],"style":[100000,1265000],"goals":3,"corners":0,"crosses":0,"headers":0,"worked":1,"press":12,"cards":1,"reds":0,"passesPerGoal":132}
+{"seed":15,"score":[0,5],"clock":151,"reason":"first-to-five","poss":[48,52],"passes":[172,171],"shots":[4,12],"style":[0,2600000],"goals":5,"corners":0,"crosses":0,"headers":0,"worked":1,"press":22,"cards":1,"reds":0,"passesPerGoal":68.6}
+{"seed":16,"score":[3,0],"clock":180,"reason":"full-time","poss":[49,51],"passes":[194,202],"shots":[7,8],"style":[2100000,0],"goals":3,"corners":0,"crosses":2,"headers":1,"worked":0,"press":32,"cards":1,"reds":0,"passesPerGoal":132}
+{"seed":17,"score":[3,2],"clock":180,"reason":"full-time","poss":[51,49],"passes":[186,204],"shots":[11,10],"style":[715000,1040000],"goals":5,"corners":1,"crosses":1,"headers":0,"worked":0,"press":23,"cards":0,"reds":0,"passesPerGoal":78}
+{"seed":18,"score":[3,2],"clock":180,"reason":"full-time","poss":[51,49],"passes":[193,190],"shots":[11,9],"style":[1530000,615000],"goals":5,"corners":1,"crosses":1,"headers":0,"worked":0,"press":18,"cards":3,"reds":0,"passesPerGoal":76.6}
+{"seed":19,"score":[4,0],"clock":180,"reason":"full-time","poss":[51,49],"passes":[191,201],"shots":[9,7],"style":[1975000,0],"goals":4,"corners":0,"crosses":0,"headers":0,"worked":0,"press":21,"cards":0,"reds":0,"passesPerGoal":98}
+{"seed":20,"score":[2,1],"clock":180,"reason":"full-time","poss":[55,45],"passes":[207,179],"shots":[8,9],"style":[1405000,365000],"goals":3,"corners":0,"crosses":0,"headers":0,"worked":1,"press":23,"cards":0,"reds":0,"passesPerGoal":128.66666666666666}
+mean possession 50.7% / 49.3%
+mean passes 186.7 / 185.2 ratio 0.99
+passes per possession-point 3.68 / 3.76
+mean goals/match 5.00 dist 3,3,3,3,4,4,4,5,5,5,5,5,5,5,6,6,7,7,7,8
+mean clock 170.7s first-to-5 6/20 reached 180s 14/20
+mean style 1487750 / 1151000
+mean passes/goal 83.1 corners 0.3 crosses 1.1 headers 0.3 worked 0.45 press 21.1 cards 0.8 reds 0.00
+scorelines 3-3 2-5 3-1 3-2 2-1 5-3 5-2 3-1 5-1 2-5 2-3 3-2 3-2 1-2 0-5 3-0 3-2 3-2 4-0 2-1
+--- V4 AI-vs-AI weather sweep: rain (10 matches) ---
+{"seed":1,"score":[2,0],"clock":180,"reason":"full-time","poss":[52,48],"passes":[193,186],"shots":[10,3],"style":[1800000,0],"goals":2,"corners":0,"crosses":0,"headers":0,"worked":1,"press":28,"cards":1,"reds":0,"passesPerGoal":189.5}
+{"seed":2,"score":[1,3],"clock":180,"reason":"full-time","poss":[51,49],"passes":[182,172],"shots":[9,12],"style":[285000,1760000],"goals":4,"corners":0,"crosses":1,"headers":0,"worked":1,"press":16,"cards":1,"reds":0,"passesPerGoal":88.5}
+{"seed":3,"score":[4,2],"clock":180,"reason":"full-time","poss":[50,50],"passes":[185,190],"shots":[12,9],"style":[1530000,1040000],"goals":6,"corners":1,"crosses":3,"headers":1,"worked":0,"press":20,"cards":0,"reds":0,"passesPerGoal":62.5}
+{"seed":4,"score":[5,2],"clock":85.6,"reason":"first-to-five","poss":[59,41],"passes":[94,90],"shots":[9,4],"style":[6490000,1320000],"goals":7,"corners":0,"crosses":0,"headers":0,"worked":2,"press":5,"cards":0,"reds":0,"passesPerGoal":26.285714285714285}
+{"seed":5,"score":[2,1],"clock":180,"reason":"full-time","poss":[49,51],"passes":[195,214],"shots":[7,7],"style":[380000,270000],"goals":3,"corners":0,"crosses":2,"headers":0,"worked":0,"press":32,"cards":1,"reds":0,"passesPerGoal":136.33333333333334}
+{"seed":6,"score":[3,0],"clock":180,"reason":"full-time","poss":[52,48],"passes":[182,185],"shots":[8,11],"style":[1370000,15000],"goals":3,"corners":0,"crosses":0,"headers":0,"worked":0,"press":17,"cards":0,"reds":0,"passesPerGoal":122.33333333333333}
+{"seed":7,"score":[0,3],"clock":180,"reason":"full-time","poss":[44,56],"passes":[181,200],"shots":[6,12],"style":[0,2380000],"goals":3,"corners":0,"crosses":0,"headers":0,"worked":0,"press":23,"cards":1,"reds":0,"passesPerGoal":127}
+{"seed":8,"score":[3,4],"clock":180,"reason":"full-time","poss":[50,50],"passes":[199,194],"shots":[7,12],"style":[2245000,1255000],"goals":7,"corners":0,"crosses":0,"headers":0,"worked":1,"press":16,"cards":0,"reds":0,"passesPerGoal":56.142857142857146}
+{"seed":9,"score":[5,3],"clock":129.7,"reason":"first-to-five","poss":[50,50],"passes":[153,159],"shots":[9,8],"style":[4235000,3185000],"goals":8,"corners":0,"crosses":1,"headers":0,"worked":1,"press":17,"cards":1,"reds":0,"passesPerGoal":39}
+{"seed":10,"score":[3,3],"clock":210,"reason":"golden-goal-expired","poss":[53,47],"passes":[226,221],"shots":[12,13],"style":[1230000,945000],"goals":6,"corners":0,"crosses":2,"headers":0,"worked":0,"press":27,"cards":0,"reds":0,"passesPerGoal":74.5}
+mean possession 51.0% / 49.0%
+mean passes 179.0 / 181.1 ratio 1.01
+passes per possession-point 3.51 / 3.70
+mean goals/match 4.90 dist 2,3,3,3,4,6,6,7,7,8
+mean clock 168.5s first-to-5 2/10 reached 180s 8/10
+mean style 1956500 / 1217000
+mean passes/goal 92.2 corners 0.1 crosses 0.9 headers 0.1 worked 0.60 press 20.1 cards 0.5 reds 0.00
+scorelines 2-0 1-3 4-2 5-2 2-1 3-0 0-3 3-4 5-3 3-3
+--- V4 AI-vs-AI weather sweep: snow (10 matches) ---
+{"seed":1,"score":[1,3],"clock":180,"reason":"full-time","poss":[48,52],"passes":[194,189],"shots":[9,11],"style":[275000,1785000],"goals":4,"corners":0,"crosses":2,"headers":1,"worked":0,"press":19,"cards":0,"reds":0,"passesPerGoal":95.75}
+{"seed":2,"score":[1,5],"clock":154.5,"reason":"first-to-five","poss":[48,52],"passes":[163,171],"shots":[7,13],"style":[495000,3175000],"goals":6,"corners":0,"crosses":3,"headers":1,"worked":0,"press":18,"cards":1,"reds":0,"passesPerGoal":55.666666666666664}
+{"seed":3,"score":[2,1],"clock":180,"reason":"full-time","poss":[55,45],"passes":[195,205],"shots":[10,9],"style":[865000,565000],"goals":3,"corners":0,"crosses":0,"headers":0,"worked":0,"press":26,"cards":1,"reds":0,"passesPerGoal":133.33333333333334}
+{"seed":4,"score":[4,1],"clock":180,"reason":"full-time","poss":[52,48],"passes":[188,194],"shots":[9,8],"style":[2285000,545000],"goals":5,"corners":1,"crosses":2,"headers":1,"worked":1,"press":20,"cards":0,"reds":0,"passesPerGoal":76.4}
+{"seed":5,"score":[2,4],"clock":180,"reason":"full-time","poss":[47,53],"passes":[183,193],"shots":[11,11],"style":[1275000,1455000],"goals":6,"corners":0,"crosses":0,"headers":0,"worked":0,"press":20,"cards":5,"reds":1,"passesPerGoal":62.666666666666664}
+{"seed":6,"score":[2,0],"clock":180,"reason":"full-time","poss":[59,41],"passes":[193,180],"shots":[8,6],"style":[755000,15000],"goals":2,"corners":0,"crosses":2,"headers":0,"worked":0,"press":30,"cards":0,"reds":0,"passesPerGoal":186.5}
+{"seed":7,"score":[5,3],"clock":159.6,"reason":"first-to-five","poss":[53,47],"passes":[176,172],"shots":[12,8],"style":[4625000,2185000],"goals":8,"corners":0,"crosses":10,"headers":2,"worked":2,"press":24,"cards":1,"reds":0,"passesPerGoal":43.5}
+{"seed":8,"score":[1,2],"clock":180,"reason":"full-time","poss":[51,49],"passes":[186,212],"shots":[7,10],"style":[260000,380000],"goals":3,"corners":0,"crosses":1,"headers":0,"worked":0,"press":29,"cards":2,"reds":0,"passesPerGoal":132.66666666666666}
+{"seed":9,"score":[4,0],"clock":180,"reason":"full-time","poss":[47,53],"passes":[180,209],"shots":[11,6],"style":[1705000,30000],"goals":4,"corners":0,"crosses":1,"headers":0,"worked":0,"press":24,"cards":0,"reds":0,"passesPerGoal":97.25}
+{"seed":10,"score":[3,2],"clock":180,"reason":"full-time","poss":[46,54],"passes":[183,197],"shots":[10,8],"style":[2670000,805000],"goals":5,"corners":0,"crosses":1,"headers":0,"worked":1,"press":27,"cards":1,"reds":0,"passesPerGoal":76}
+mean possession 50.6% / 49.4%
+mean passes 184.1 / 192.2 ratio 1.04
+passes per possession-point 3.64 / 3.89
+mean goals/match 4.60 dist 2,3,3,4,4,5,5,6,6,8
+mean clock 175.4s first-to-5 2/10 reached 180s 8/10
+mean style 1521000 / 1094000
+mean passes/goal 96.0 corners 0.1 crosses 2.2 headers 0.5 worked 0.40 press 23.7 cards 1.1 reds 0.10
+scorelines 1-3 1-5 2-1 4-1 2-4 2-0 5-3 1-2 4-0 3-2
+--- V4 AI-vs-AI weather sweep: breeze (10 matches) ---
+{"seed":1,"score":[1,5],"clock":169.9,"reason":"first-to-five","poss":[47,53],"passes":[183,195],"shots":[1,14],"style":[520000,2290000],"goals":6,"corners":0,"crosses":0,"headers":0,"worked":0,"press":25,"cards":1,"reds":0,"passesPerGoal":63}
+{"seed":2,"score":[4,4],"clock":210,"reason":"golden-goal-expired","poss":[49,51],"passes":[226,229],"shots":[13,15],"style":[3610000,2300000],"goals":8,"corners":0,"crosses":1,"headers":0,"worked":2,"press":24,"cards":0,"reds":0,"passesPerGoal":56.875}
+{"seed":3,"score":[1,3],"clock":180,"reason":"full-time","poss":[44,56],"passes":[192,186],"shots":[7,14],"style":[1420000,1010000],"goals":4,"corners":0,"crosses":2,"headers":0,"worked":1,"press":23,"cards":2,"reds":0,"passesPerGoal":94.5}
+{"seed":4,"score":[5,3],"clock":153.2,"reason":"first-to-five","poss":[54,46],"passes":[180,169],"shots":[8,10],"style":[3535000,1610000],"goals":8,"corners":0,"crosses":1,"headers":0,"worked":1,"press":21,"cards":0,"reds":0,"passesPerGoal":43.625}
+{"seed":5,"score":[2,0],"clock":180,"reason":"full-time","poss":[48,52],"passes":[182,198],"shots":[9,9],"style":[1260000,15000],"goals":2,"corners":0,"crosses":2,"headers":0,"worked":0,"press":14,"cards":0,"reds":0,"passesPerGoal":190}
+{"seed":6,"score":[5,1],"clock":143.9,"reason":"first-to-five","poss":[56,44],"passes":[151,152],"shots":[11,5],"style":[4780000,1405000],"goals":6,"corners":0,"crosses":2,"headers":0,"worked":2,"press":17,"cards":1,"reds":0,"passesPerGoal":50.5}
+{"seed":7,"score":[2,2],"clock":210,"reason":"golden-goal-expired","poss":[47,53],"passes":[228,232],"shots":[12,11],"style":[755000,1135000],"goals":4,"corners":0,"crosses":5,"headers":1,"worked":0,"press":25,"cards":3,"reds":1,"passesPerGoal":115}
+{"seed":8,"score":[4,1],"clock":180,"reason":"full-time","poss":[54,46],"passes":[200,221],"shots":[9,3],"style":[3705000,270000],"goals":5,"corners":0,"crosses":3,"headers":0,"worked":2,"press":29,"cards":1,"reds":0,"passesPerGoal":84.2}
+{"seed":9,"score":[1,5],"clock":132.5,"reason":"first-to-five","poss":[46,54],"passes":[130,163],"shots":[6,9],"style":[110000,2755000],"goals":6,"corners":0,"crosses":0,"headers":0,"worked":1,"press":17,"cards":0,"reds":0,"passesPerGoal":48.833333333333336}
+{"seed":10,"score":[2,4],"clock":180,"reason":"full-time","poss":[53,47],"passes":[210,185],"shots":[12,13],"style":[1345000,2005000],"goals":6,"corners":0,"crosses":1,"headers":0,"worked":1,"press":21,"cards":1,"reds":0,"passesPerGoal":65.83333333333333}
+mean possession 49.8% / 50.2%
+mean passes 188.2 / 193.0 ratio 1.03
+passes per possession-point 3.78 / 3.84
+mean goals/match 5.50 dist 2,4,4,5,6,6,6,6,8,8
+mean clock 173.9s first-to-5 4/10 reached 180s 6/10
+mean style 2104000 / 1479500
+mean passes/goal 81.2 corners 0.0 crosses 1.7 headers 0.1 worked 1.00 press 21.6 cards 0.9 reds 0.10
+scorelines 1-5 4-4 1-3 5-3 2-0 5-1 2-2 4-1 1-5 2-4
+--- V4 AI-vs-AI weather sweep: downpour (10 matches) ---
+{"seed":1,"score":[2,3],"clock":180,"reason":"full-time","poss":[51,49],"passes":[207,192],"shots":[12,9],"style":[565000,1835000],"goals":5,"corners":1,"crosses":1,"headers":0,"worked":1,"press":27,"cards":2,"reds":0,"passesPerGoal":79.8}
+{"seed":2,"score":[1,2],"clock":180,"reason":"full-time","poss":[50,50],"passes":[193,198],"shots":[11,11],"style":[820000,1230000],"goals":3,"corners":0,"crosses":1,"headers":0,"worked":0,"press":19,"cards":0,"reds":0,"passesPerGoal":130.33333333333334}
+{"seed":3,"score":[4,1],"clock":180,"reason":"full-time","poss":[53,47],"passes":[186,186],"shots":[8,12],"style":[1490000,1330000],"goals":5,"corners":0,"crosses":0,"headers":0,"worked":1,"press":15,"cards":0,"reds":0,"passesPerGoal":74.4}
+{"seed":4,"score":[5,0],"clock":177.6,"reason":"first-to-five","poss":[51,49],"passes":[182,165],"shots":[16,12],"style":[3015000,15000],"goals":5,"corners":0,"crosses":0,"headers":0,"worked":1,"press":16,"cards":1,"reds":0,"passesPerGoal":69.4}
+{"seed":5,"score":[3,1],"clock":180,"reason":"full-time","poss":[50,50],"passes":[183,200],"shots":[11,7],"style":[2730000,520000],"goals":4,"corners":0,"crosses":0,"headers":0,"worked":1,"press":21,"cards":0,"reds":0,"passesPerGoal":95.75}
+{"seed":6,"score":[3,3],"clock":210,"reason":"golden-goal-expired","poss":[51,49],"passes":[224,228],"shots":[11,13],"style":[2175000,2705000],"goals":6,"corners":0,"crosses":3,"headers":0,"worked":2,"press":26,"cards":1,"reds":0,"passesPerGoal":75.33333333333333}
+{"seed":7,"score":[0,3],"clock":180,"reason":"full-time","poss":[48,52],"passes":[173,196],"shots":[7,11],"style":[15000,3555000],"goals":3,"corners":0,"crosses":0,"headers":0,"worked":1,"press":20,"cards":2,"reds":0,"passesPerGoal":123}
+{"seed":8,"score":[1,2],"clock":180,"reason":"full-time","poss":[48,52],"passes":[197,200],"shots":[8,9],"style":[820000,1740000],"goals":3,"corners":1,"crosses":4,"headers":0,"worked":1,"press":26,"cards":1,"reds":0,"passesPerGoal":132.33333333333334}
+{"seed":9,"score":[4,3],"clock":180,"reason":"full-time","poss":[47,53],"passes":[198,199],"shots":[13,9],"style":[2190000,1705000],"goals":7,"corners":1,"crosses":1,"headers":0,"worked":0,"press":13,"cards":1,"reds":0,"passesPerGoal":56.714285714285715}
+{"seed":10,"score":[1,2],"clock":180,"reason":"full-time","poss":[51,49],"passes":[210,199],"shots":[10,8],"style":[500000,915000],"goals":3,"corners":0,"crosses":0,"headers":0,"worked":0,"press":20,"cards":3,"reds":0,"passesPerGoal":136.33333333333334}
+mean possession 50.0% / 50.0%
+mean passes 195.3 / 196.3 ratio 1.01
+passes per possession-point 3.91 / 3.93
+mean goals/match 4.40 dist 3,3,3,3,4,5,5,5,6,7
+mean clock 182.8s first-to-5 1/10 reached 180s 9/10
+mean style 1432000 / 1555000
+mean passes/goal 97.3 corners 0.3 crosses 1.0 headers 0.0 worked 0.80 press 20.3 cards 1.1 reds 0.00
+scorelines 2-3 1-2 4-1 5-0 3-1 3-3 0-3 1-2 4-3 1-2
+--- V4 autopilot LRO vs AI PCR, Pro (8 matches) ---
+{"seed":1,"score":[5,2],"clock":129.4,"reason":"first-to-five","poss":[58,42],"passes":[118,153],"shots":[7,6],"style":[2960000,1650000],"goals":7,"corners":1,"crosses":1,"headers":0,"worked":2,"press":22,"cards":0,"reds":0,"passesPerGoal":38.714285714285715}
+{"seed":2,"score":[3,0],"clock":180,"reason":"full-time","poss":[57,43],"passes":[188,202],"shots":[15,3],"style":[1890000,15000],"goals":3,"corners":0,"crosses":1,"headers":0,"worked":0,"press":38,"cards":5,"reds":1,"passesPerGoal":130}
+{"seed":3,"score":[4,3],"clock":180,"reason":"full-time","poss":[62,38],"passes":[168,194],"shots":[9,8],"style":[2625000,2315000],"goals":7,"corners":0,"crosses":0,"headers":0,"worked":2,"press":34,"cards":0,"reds":0,"passesPerGoal":51.714285714285715}
+{"seed":4,"score":[4,2],"clock":180,"reason":"full-time","poss":[64,36],"passes":[173,211],"shots":[7,3],"style":[1940000,1450000],"goals":6,"corners":0,"crosses":0,"headers":0,"worked":0,"press":35,"cards":1,"reds":0,"passesPerGoal":64}
+{"seed":5,"score":[3,1],"clock":180,"reason":"full-time","poss":[57,43],"passes":[182,209],"shots":[7,5],"style":[1690000,1300000],"goals":4,"corners":0,"crosses":0,"headers":0,"worked":1,"press":38,"cards":1,"reds":0,"passesPerGoal":97.75}
+{"seed":6,"score":[4,5],"clock":158,"reason":"first-to-five","poss":[63,37],"passes":[146,187],"shots":[10,7],"style":[1895000,6325000],"goals":9,"corners":0,"crosses":0,"headers":0,"worked":2,"press":28,"cards":1,"reds":0,"passesPerGoal":37}
+{"seed":7,"score":[4,5],"clock":164.4,"reason":"first-to-five","poss":[59,41],"passes":[151,179],"shots":[10,7],"style":[2815000,2300000],"goals":9,"corners":0,"crosses":1,"headers":0,"worked":1,"press":28,"cards":2,"reds":0,"passesPerGoal":36.666666666666664}
+{"seed":8,"score":[2,3],"clock":180,"reason":"full-time","poss":[56,44],"passes":[164,206],"shots":[10,8],"style":[720000,1400000],"goals":5,"corners":0,"crosses":0,"headers":0,"worked":0,"press":31,"cards":2,"reds":0,"passesPerGoal":74}
+mean possession 59.5% / 40.5%
+mean passes 161.3 / 192.6 ratio 1.19
+passes per possession-point 2.71 / 4.76
+mean goals/match 6.25 dist 3,4,5,6,7,7,9,9
+mean clock 169.0s first-to-5 3/8 reached 180s 5/8
+mean style 2066875 / 2094375
+mean passes/goal 66.2 corners 0.1 crosses 0.4 headers 0.0 worked 1.00 press 31.8 cards 1.5 reds 0.13
+scorelines 5-2 3-0 4-3 4-2 3-1 4-5 4-5 2-3

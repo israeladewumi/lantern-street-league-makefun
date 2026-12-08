@@ -7,7 +7,11 @@
 // made the chance. The breakdown is itemised so the HUD can show
 // the arithmetic, and season tables break level points on style.
 
-import { FIRST_TIME_STYLE_MULT, SHOT_ZONES, STYLE, SURGE_STYLE_MULT } from './config.js';
+import {
+  BUILDUP_PASSES, BUILDUP_STYLE_MULT, CURL_BONUS_AT, FIRST_TIME_STYLE_MULT,
+  SHOT_ZONES, STYLE, SURGE_STYLE_MULT,
+} from './config.js';
+import { crowdSurgePart } from './crowd.js';
 import { starStylePart } from './stars.js';
 import { HARD_WEATHER_STYLE_PCT } from './weather.js';
 
@@ -39,9 +43,38 @@ export function priceGoal(shot, assist, extras = {}) {
     parts.push({ label: `FIRST-TIME x${FIRST_TIME_STYLE_MULT}`, value: total });
     total *= FIRST_TIME_STYLE_MULT;
   }
+  // The worked move: a goal ending a move of three or more
+  // completed passes doubles, the reward for shaping the attack
+  // through the press instead of chasing the ball.
+  const workedMove = (extras.movePasses || 0) >= BUILDUP_PASSES;
+  if (workedMove) {
+    parts.push({ label: `WORKED MOVE x${BUILDUP_STYLE_MULT}`, value: total });
+    total *= BUILDUP_STYLE_MULT;
+  }
   if (extras.surge) {
     parts.push({ label: `SURGE x${SURGE_STYLE_MULT}`, value: total });
     total *= SURGE_STYLE_MULT;
+  }
+  if ((shot.curl || 0) >= CURL_BONUS_AT) {
+    parts.push({ label: 'CURL', value: STYLE.curlBonus });
+    total += STYLE.curlBonus;
+  }
+  if (shot.header) {
+    parts.push({ label: 'HEADER', value: STYLE.headerBonus });
+    total += STYLE.headerBonus;
+  }
+  if (shot.fromCross) {
+    parts.push({ label: 'CROSS', value: STYLE.crossBonus });
+    total += STYLE.crossBonus;
+  }
+  if (shot.setPiece) {
+    parts.push({ label: shot.setPiece === 'corner' ? 'CORNER' : 'FREE KICK', value: STYLE.setPieceBonus });
+    total += STYLE.setPieceBonus;
+  }
+  const crowdPart = extras.crowd ? crowdSurgePart(extras.crowd, zoneBase) : null;
+  if (crowdPart) {
+    parts.push(crowdPart);
+    total += crowdPart.value;
   }
   const starPart = starStylePart(extras.starId, { ...shot, assist, ...(extras.facts || {}) }, zoneBase);
   if (starPart) {
@@ -64,22 +97,40 @@ export function priceGoal(shot, assist, extras = {}) {
     parts.push({ label: 'THROUGH BALL', value: STYLE.throughBallBonus });
     total += STYLE.throughBallBonus;
   }
-  return { parts, total, mult, firstTime: Boolean(shot.firstTime), surge: Boolean(extras.surge) };
+  return {
+    parts,
+    total,
+    mult,
+    firstTime: Boolean(shot.firstTime),
+    surge: Boolean(extras.surge),
+    workedMove,
+    movePasses: extras.movePasses || 0,
+    curled: (shot.curl || 0) >= CURL_BONUS_AT,
+    header: Boolean(shot.header),
+    fromCross: Boolean(shot.fromCross),
+    setPiece: shot.setPiece || null,
+    crowdSurge: Boolean(crowdPart),
+  };
 }
 
 // The preview shown while a human shot charges: what the aimed
 // zone pays if it goes in, surge included, so the risk is priced
 // before the release.
-export function previewGoal(zone, firstTime, surge = false) {
+export function previewGoal(zone, firstTime, surge = false, movePasses = 0, curl = 0) {
   const mult = zone ? zone.styleMult : 1;
   const ftMult = firstTime ? FIRST_TIME_STYLE_MULT : 1;
   const surgeMult = surge ? SURGE_STYLE_MULT : 1;
+  const workedMove = movePasses >= BUILDUP_PASSES;
+  const moveMult = workedMove ? BUILDUP_STYLE_MULT : 1;
+  const curlBonus = curl >= CURL_BONUS_AT ? STYLE.curlBonus : 0;
   return {
     mult,
     firstTime: Boolean(firstTime),
     surge: Boolean(surge),
-    total: STYLE.goalBase * mult * ftMult * surgeMult,
-    label: `${zoneStyleName(zone ? zone.label : '')} x${mult}${firstTime ? ` FIRST-TIME x${FIRST_TIME_STYLE_MULT}` : ''}${surge ? ` SURGE x${SURGE_STYLE_MULT}` : ''}`,
+    workedMove,
+    movePasses,
+    total: STYLE.goalBase * mult * ftMult * surgeMult * moveMult + curlBonus,
+    label: `${zoneStyleName(zone ? zone.label : '')} x${mult}${firstTime ? ` FIRST-TIME x${FIRST_TIME_STYLE_MULT}` : ''}${workedMove ? ` WORKED MOVE x${BUILDUP_STYLE_MULT}` : ''}${surge ? ` SURGE x${SURGE_STYLE_MULT}` : ''}${curlBonus ? ' +CURL' : ''}`,
   };
 }
 

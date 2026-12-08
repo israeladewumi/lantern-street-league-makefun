@@ -84,11 +84,11 @@ export function nearestPlayer(players, point, filter) {
 }
 
 export function teammatesOf(state, player) {
-  return state.players.filter((p) => p.team === player.team && p !== player);
+  return state.players.filter((p) => p.active && p.team === player.team && p !== player);
 }
 
 export function opponentsOf(state, player) {
-  return state.players.filter((p) => p.team !== player.team);
+  return state.players.filter((p) => p.active && p.team !== player.team);
 }
 
 // How open a passing lane is: the closest opponent to the straight
@@ -125,7 +125,7 @@ export function choosePassTarget(state, passer, preferThrough) {
     // defence is still turned toward the first pass.
     const last = state.lastPassBy;
     const returnBonus = last && last.to === passer && last.from === mate && state.clock - last.at < 2 ? 130 : 0;
-    const score = forward * 0.6 + clearance * 1.4 + nearGoal + returnBonus + (preferThrough && forward > 60 ? 40 : 0);
+    const score = forward * 0.6 + clearance * 1.9 + nearGoal + returnBonus + (preferThrough && forward > 60 ? 40 : 0);
     if (score > bestScore) {
       bestScore = score;
       best = mate;
@@ -158,17 +158,37 @@ function carrierIntent(state, carrier, random) {
       state.eventLog.push('RETURN_PASS');
       return { tx: carrier.x, ty: carrier.y, sprint: false, action: 'pass', target: last.from };
     }
+    // Cross from wide: a carrier near the touchline in the final
+    // third swings it to the pivot's far-post run instead of
+    // forcing a shot from a tight angle.
+    const wideCarrier = Math.abs(carrier.y - centreY) > 118;
+    if (wideCarrier && distToGoal < 440 && mayPass && heldFor >= 0.35 && random.chance(0.72)) {
+      return { tx: carrier.x, ty: carrier.y, sprint: false, action: 'cross' };
+    }
     // Shoot from a believable range and angle, in space or on a
     // clear chance, and only once the team cooldown has run down:
     // attacks are built, not spammed, so matches reach full-time.
-    const inRange = distToGoal < 310 && Math.abs(carrier.y - centreY) < 175;
+    // A move of fewer than two passes is shaped further unless
+    // the chance is clear, because worked moves pay double.
+    const inRange = distToGoal < 300 && Math.abs(carrier.y - centreY) < 175;
     const clearChance = distToGoal < 170 && Math.abs(carrier.y - centreY) < 185;
-    if ((inRange && (pressureDist > 42 || clearChance)) && state.shotCd[carrier.team] <= 0) {
+    const moveCount = state.movePasses ? state.movePasses[carrier.team] : 0;
+    const moveShaped = moveCount >= 3 || pressureDist > 72;
+    // One pass short of a worked move, with a safe ball on, the
+    // carrier plays it: the third pass doubles the goal.
+    if (moveCount === 2 && !clearChance && mayPass) {
+      const safe = choosePassTarget(state, carrier, false);
+      if (safe && laneClearance(state, carrier, safe) > 30) {
+        return { tx: carrier.x, ty: carrier.y, sprint: false, action: 'pass', target: safe };
+      }
+    }
+    if ((inRange && (pressureDist > 42 || clearChance) && (moveShaped || clearChance)) && state.shotCd[carrier.team] <= 0) {
       const keeper = state.players.find((p) => p.team !== carrier.team && p.slot === 0);
       const aimSide = keeper && keeper.y > centreY ? -1 : 1;
       // Placement mix: the top bins tempt (treble style), the far
       // post is the percentage ball, the near post keeps the keeper
       // honest. The counter risk prices the gamble in world.js.
+      // Corner finishes are curled around the keeper.
       const roll = random.next();
       const across = roll < 0.38 ? 0.40 : roll < 0.72 ? 0.24 : 0.08;
       return {
@@ -177,12 +197,21 @@ function carrierIntent(state, carrier, random) {
         sprint: false,
         action: 'shoot',
         aimY: centreY + aimSide * GOAL.mouth * across,
+        curl: across >= 0.24 ? random.range(0.5, 0.9) : random.range(0, 0.3),
         // Mostly struck cleanly; now and then snatched and overhit,
-        // the way a hurried futsal effort flies over the bar.
+        // the way a hurried effort flies over the bar.
         power: random.chance(0.07) ? random.range(0.90, 0.99) : random.range(0.56, 0.86),
       };
     }
     if (pressureDist < 85 && mayPass) {
+      const target = choosePassTarget(state, carrier, false);
+      if (target) return { tx: carrier.x, ty: carrier.y, sprint: false, action: 'pass', target };
+    }
+    // Caught in the two-man trap, the carrier plays out of it
+    // at once instead of being robbed: the trap rewards the
+    // pass, not just the tackle.
+    const pressersNear = opponentsOf(state, carrier).filter((p) => p.slot > 0 && distance(p, carrier) < 72).length;
+    if (pressersNear >= 2 && carrier.passCd <= 0) {
       const target = choosePassTarget(state, carrier, false);
       if (target) return { tx: carrier.x, ty: carrier.y, sprint: false, action: 'pass', target };
     }
@@ -194,16 +223,24 @@ function carrierIntent(state, carrier, random) {
     }
     // Recycle the ball when the carrier has held it long enough that
     // the move needs a fresh angle: possession first, at the same
-    // cadence for both teams.
-    if (mayPass && heldFor > 1.6 && pressureDist < 150) {
+    // cadence for both teams. Until the move is worked (four
+    // passes), recycling comes sooner: shaping the move is the
+    // skill that pays.
+    const moveNow = state.movePasses ? state.movePasses[carrier.team] : 0;
+    if (mayPass && heldFor > (moveNow >= 3 ? 1.6 : 0.85) && pressureDist < 185) {
       const target = choosePassTarget(state, carrier, false);
       if (target) return { tx: carrier.x, ty: carrier.y, sprint: false, action: 'pass', target };
     }
   }
 
   // Carry it: head for goal, bending away from the closest presser.
+  // A wide carrier stays wide in the final third, holding the
+  // crossing lane open instead of drifting into the crowd.
   let tx = goalX - state.attackDir[carrier.team] * 60;
-  let ty = centreY + clamp(carrier.y - centreY, -120, 120) * 0.4;
+  const wideNow = Math.abs(carrier.y - centreY) > 118;
+  let ty = wideNow && distToGoal < 470
+    ? carrier.y
+    : centreY + clamp(carrier.y - centreY, -120, 120) * 0.4;
   if (pressure && pressureDist < 110) {
     ty += (carrier.y < pressure.y ? -70 : 70);
   }
@@ -221,7 +258,7 @@ function offBallIntent(state, player, random) {
   const countering = state.counter.team === player.team && state.counter.t > 0;
 
   if (owner && owner.team !== player.team) {
-    const outfield = state.players.filter((p) => p.team === player.team && p.slot > 0);
+    const outfield = state.players.filter((p) => p.active && p.team === player.team && p.slot > 0);
     const ranked = [...outfield].sort((a, b) => distance(a, owner) - distance(b, owner));
     const isNearest = ranked[0] === player;
     const isSecond = ranked[1] === player;
@@ -233,6 +270,19 @@ function offBallIntent(state, player, random) {
         ty: owner.y,
         sprint: dist > 60,
         action: dist < TACKLE_RANGE + 8 ? 'tackle' : null,
+      };
+    }
+    // The pressing trap: when the carrier is pinned near a
+    // touchline, the second defender stops screening and joins
+    // the press, closing the trap the touchline started.
+    const carrierTrappedWide = Math.abs(owner.y - goalCentreY()) > 175 && carrierInOurHalf;
+    if (isSecond && (carrierTrappedWide || countering)) {
+      const dist = distance(player, owner);
+      return {
+        tx: owner.x,
+        ty: owner.y + (owner.y < goalCentreY() ? 26 : -26),
+        sprint: dist > 50,
+        action: dist < TACKLE_RANGE + 6 ? 'tackle' : null,
       };
     }
     if (isSecond) {
@@ -255,14 +305,27 @@ function offBallIntent(state, player, random) {
   }
 
   if (owner && owner.team === player.team && player.slot === 4) {
-    // The pivot attacks the far post for the cutback when the carrier
-    // is wide or already in the final third.
+    // The pivot attacks the far post for the cutback or the
+    // cross when the carrier is wide or already in the final
+    // third: the heading target the crosses are swung toward.
     const goalX = attackGoalX(state, player.team);
     const carrierWide = Math.abs(owner.y - goalCentreY()) > 130;
     const carrierAdvanced = Math.abs(goalX - owner.x) < 340;
     if (carrierWide || carrierAdvanced) {
-      const farY = goalCentreY() + (owner.y < goalCentreY() ? GOAL.mouth * 0.34 : -GOAL.mouth * 0.34);
-      return { tx: goalX - state.attackDir[player.team] * 95, ty: farY, sprint: true, action: null };
+      const farY = goalCentreY() + (owner.y < goalCentreY() ? GOAL.mouth * 0.30 : -GOAL.mouth * 0.30);
+      return { tx: goalX - state.attackDir[player.team] * 62, ty: farY, sprint: true, action: null };
+    }
+    return { tx: home.x, ty: home.y, sprint: false, action: null };
+  }
+
+  if (owner && owner.team === player.team && player.slot === 6) {
+    // The second forward attacks the near post and the rebound
+    // zone when the carrier is advanced, so parries have a
+    // follower and crosses have a second target.
+    const goalX = attackGoalX(state, player.team);
+    if (Math.abs(goalX - owner.x) < 360) {
+      const nearY = goalCentreY() + (owner.y < goalCentreY() ? -GOAL.mouth * 0.22 : GOAL.mouth * 0.22);
+      return { tx: goalX - state.attackDir[player.team] * 110, ty: nearY, sprint: true, action: null };
     }
     return { tx: home.x, ty: home.y, sprint: false, action: null };
   }
@@ -274,7 +337,7 @@ function offBallIntent(state, player, random) {
       return { tx: state.ball.x + state.ball.vx * 0.12, ty: state.ball.y + state.ball.vy * 0.12, sprint: true, action: null };
     }
     const isNearest = nearestPlayer(
-      state.players.filter((p) => p.team === player.team && p.slot > 0),
+      state.players.filter((p) => p.active && p.team === player.team && p.slot > 0),
       state.ball,
     ) === player;
     if (isNearest) return { tx: state.ball.x, ty: state.ball.y, sprint: true, action: null };
@@ -320,7 +383,7 @@ export function keeperIntent(state, keeper) {
 export function decideTeam(state, teamIndex, random) {
   const intents = new Map();
   for (const player of state.players) {
-    if (player.team !== teamIndex) continue;
+    if (player.team !== teamIndex || !player.active) continue;
     if (!state.bothAI && teamIndex === 0 && player.slot === state.activeSlot && state.phase === 'play') continue;
     if (player.slot === 0) {
       intents.set(player, keeperIntent(state, player));

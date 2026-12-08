@@ -1,12 +1,14 @@
 // The four screenshot scenes. Each plays real football forward
-// from a seeded draw: the cover catches the Lantern Cup final
-// late with a surge-armed top-bin shot charging, the shootout
-// catches a 3-3 Lantern Shootout in the rain at the fifth pen,
-// the hub shows four group tables, the bracket and the
-// sixty-medal wall on final eve, and the trophy shot closes the
-// final. The autopilot uses the same input struct a human
-// produces and the same passing cadence the AI uses, so the
-// stats around every staged moment read like a real match.
+// from a seeded draw: the cover catches a curled top-bin shot
+// in flight in the Lantern Cup final with the keeper diving,
+// the goal scene catches the celebration and the itemised
+// style banner with the ball in the net, the hub shows four
+// group tables, the bracket and the eighty-four-medal wall on
+// final eve, and the trophy shot closes the final with the
+// winners celebrating around the ledger. The autopilot uses
+// the same input struct a human produces and the same passing
+// cadence the AI uses, so the stats around every staged moment
+// read like a real match.
 
 import { CUP_ROUNDS, GOAL, LANTERNS_TO_SURGE, STEP } from './config.js';
 import { attackGoalX, clamp, defendGoalX, distance, goalCentreY, laneClearance, nearestPlayer, opponentsOf } from './ai.js';
@@ -71,6 +73,7 @@ export function createAutopilot() {
       if (charging) {
         result.shootHeld = true;
         result.aimY = aimY;
+        result.curl = 0.75;
         result.moveX = (goalX - carrier.x) * 0.4;
         result.moveY = (centreY + (keeper.y > centreY ? -80 : 80) - carrier.y) * 0.4;
         if (state.charge.value >= releaseAt) {
@@ -80,9 +83,21 @@ export function createAutopilot() {
         }
         return result;
       }
+      // Cross from wide when the pivot has reached the far post.
+      const pivotRun = state.players.find((p) => p.team === 0 && p.slot === 4 && p.active);
+      if (
+        Math.abs(carrier.y - centreY) > 150 && distToGoal < 370 && pivotRun
+        && Math.abs(goalX - pivotRun.x) < 190 && passCooldown <= 0 && holdT > 0.3
+        && state.shotCd[0] <= 0
+      ) {
+        result.cross = true;
+        passesInPossession += 1;
+        passCooldown = 0.8;
+        return result;
+      }
       const inRange = distToGoal < 310 && Math.abs(carrier.y - centreY) < 180;
       const clearChance = distToGoal < 175 && Math.abs(carrier.y - centreY) < 195;
-      const builtUp = passesInPossession >= 2;
+      const builtUp = passesInPossession >= 3;
       const latePush = state.clock > 140 && state.score[0] <= state.score[1];
       const rested = state.clock - lastShotClock >= 6;
       const aimSidePre = keeper.y > centreY ? -1 : 1;
@@ -315,11 +330,11 @@ export function stageShot(name, world, seed = 1) {
     // well filled, the final set. The world behind the hub is
     // the final's kickoff under its stadium sky.
     let best = null;
-    for (let attempt = 0; attempt < 48; attempt += 1) {
+    for (let attempt = 0; attempt < 64; attempt += 1) {
       const { cup } = runCupAttempt(world, seed, attempt, null, 5);
       const inFinal = cup.playerAlive && cup.roundIndex === 5;
       if (inFinal && (!best || cup.medals.size > best.cup.medals.size)) best = { cup };
-      if (inFinal && cup.medals.size >= 40) break;
+      if (inFinal && cup.medals.size >= 54) break;
     }
     const cup = best ? best.cup : runCupAttempt(world, seed, 0, null, 5).cup;
     if (cup.playerAlive && cup.roundIndex === 5) {
@@ -330,41 +345,85 @@ export function stageShot(name, world, seed = 1) {
   }
 
   if (name === 'cover') {
-    // The cover: the Lantern Cup final, late, the star charging
-    // a top-bin shot with the surge armed and millions banked.
-    const shooterClear = (state) => {
-      const owner = state.ball.owner;
-      if (!owner) return false;
-      const dist = Math.hypot(attackGoalX(state, 0) - owner.x, goalCentreY() - owner.y);
-      return dist >= 150 && dist <= 360;
+    // The cover: the Lantern Cup final, late, a curled top-bin
+    // shot in flight with the keeper at full stretch, the ball
+    // rising on its trail and the worked-move counter showing
+    // the move that made the chance.
+    const shotInFlight = (state) => {
+      const ball = state.ball;
+      if (!ball.shot || ball.shot.team !== 0) return false;
+      const age = state.clock - ball.shot.at;
+      if (age < 0.10 || age > 0.42) return false;
+      const distToGoal = Math.hypot(attackGoalX(state, 0) - ball.x, goalCentreY() - ball.y);
+      if (distToGoal < 130 || distToGoal > 430) return false;
+      const keeper = state.players.find((p) => p.team === 1 && p.slot === 0);
+      return keeper && keeper.diveT > (keeper.diveDelay || 0);
     };
-    const chargingTopBin = (state) => (
+    const finalFlight = (state) => (
       state.roundId === 'final'
       && state.phase === 'play'
-      && shooterClear(state)
-      && state.charge.active
-      && state.charge.value >= 0.5
-      && state.charge.value <= 0.88
-      && state.charge.zone.label === 'top bins'
+      && shotInFlight(state)
+      && state.ball.shot.zoneLabel === 'top bins'
+      && state.clock - state.style[0].lastAt > 6
+      && state.clock - state.style[1].lastAt > 6
     );
-    // Finals run tight, so the tiers descend from the dream frame
-    // (surge armed, star on the ball, golden goal) to the honest
-    // late-final charge the autopilot reaches most often.
-    const surgeTier = (state) => chargingTopBin(state)
-      && state.lanterns[0] >= LANTERNS_TO_SURGE
-      && state.clock >= 90;
-    const starTier = (state) => chargingTopBin(state)
-      && state.ball.owner && state.ball.owner.starId
-      && state.clock >= 115
-      && state.style[0].total >= 300000
-      && state.score[0] >= 1;
-    const lateTier = (state) => chargingTopBin(state)
-      && state.clock >= 90
+    const dreamTier = (state) => finalFlight(state)
+      && !state.ball.shot.setPiece
+      && state.ball.shot.movePasses >= 3
+      && state.ball.shot.curl >= 0.5
+      && state.clock >= 95
+      && state.crowd.voice >= 0.35
+      && state.style[0].total >= 400000;
+    const workedTier = (state) => finalFlight(state)
+      && !state.ball.shot.setPiece
+      && state.ball.shot.movePasses >= 3
+      && state.clock >= 80
+      && state.crowd.voice >= 0.3
       && state.style[0].total >= 250000;
-    const anyTier = (state) => chargingTopBin(state) && state.clock >= 55;
-    const tiers = [surgeTier, starTier, lateTier, anyTier];
+    const lateTier = (state) => finalFlight(state)
+      && !state.ball.shot.setPiece
+      && state.clock >= 70
+      && state.crowd.voice >= 0.25;
+    const cleanFrame = (state) => state.clock - state.style[0].lastAt > 6 && state.clock - state.style[1].lastAt > 6;
+    const finalOpenTier = (state) => finalFlight(state)
+      && !state.ball.shot.setPiece
+      && state.ball.shot.curl >= 0.3
+      && state.score[0] >= state.score[1]
+      && cleanFrame(state)
+      && state.clock >= 60;
+    const finalAnyTier = (state) => finalFlight(state) && cleanFrame(state) && state.clock >= 60;
+    const tiers = [dreamTier, workedTier, lateTier, finalOpenTier, finalAnyTier];
     for (let tier = 0; tier < tiers.length; tier += 1) {
-      for (let attempt = 0; attempt < 16; attempt += 1) {
+      for (let attempt = 0; attempt < 28; attempt += 1) {
+        const { cup, staged } = runCupAttempt(world, seed, attempt, tiers[tier], -1);
+        if (staged) return { screen: SCREEN_PLAY, cup, modeId: 'cup' };
+      }
+    }
+  }
+
+  if (name === 'goal') {
+    // The goal scene: a knockout goal caught mid-celebration,
+    // the ball in the net, the scorer sliding, the banner
+    // itemising every bonus the goal banked.
+    const goalMoment = (state) => (
+      state.phase === 'goal'
+      && state.phaseT >= 0.9
+      && state.phaseT <= 2.4
+      && state.lastGoal
+      && state.lastGoal.team === 0
+    );
+    const finalTier = (state) => goalMoment(state)
+      && state.roundId === 'final'
+      && state.lastGoal.style.parts.length >= 4
+      && state.score[0] + state.score[1] >= 3;
+    const knockoutTier = (state) => goalMoment(state)
+      && state.lastGoal.style.parts.length >= 4
+      && state.score[0] + state.score[1] >= 3;
+    const richTier = (state) => goalMoment(state) && state.lastGoal.style.parts.length >= 3;
+    const anyTier = (state) => goalMoment(state);
+    const tiers = [finalTier, knockoutTier, richTier, anyTier];
+    for (let tier = 0; tier < tiers.length; tier += 1) {
+      for (let attempt = 0; attempt < 20; attempt += 1) {
         const { cup, staged } = runCupAttempt(world, seed, attempt, tiers[tier], -1);
         if (staged) return { screen: SCREEN_PLAY, cup, modeId: 'cup' };
       }
@@ -373,18 +432,21 @@ export function stageShot(name, world, seed = 1) {
 
   if (name === 'finalfulltime') {
     // The trophy shot: Lantern Row lift the cup outright, with
-    // millions banked and the bracket complete behind them.
+    // millions banked, a worked-move goal in the final and the
+    // bracket complete behind them.
     let fallback = null;
-    for (let attempt = 0; attempt < 40; attempt += 1) {
+    for (let attempt = 0; attempt < 48; attempt += 1) {
       const { cup } = runCupAttempt(world, seed, attempt, null, -1);
       const wonCup = cup.champion === PLAYER_CLUB_INDEX;
       const outright = world.state.winner === 0;
       const totalGoals = world.state.score[0] + world.state.score[1];
       const styleSum = world.state.style[0].total + world.state.style[1].total;
-      if (wonCup && outright && totalGoals >= 3 && totalGoals <= 8 && styleSum >= 2000000) {
+      const workedFinal = world.state.stats[0].workedMoves >= 1;
+      if (wonCup && outright && totalGoals >= 3 && totalGoals <= 8 && styleSum >= 2200000 && workedFinal) {
         return { screen: SCREEN_FULLTIME, cup, modeId: 'cup' };
       }
-      if (wonCup && !fallback) fallback = { cup, attempt };
+      if (wonCup && outright && totalGoals >= 3 && styleSum >= 1800000 && !fallback) fallback = { cup, attempt };
+      else if (wonCup && !fallback) fallback = { cup, attempt };
     }
     if (fallback) {
       // Re-run the exact attempt so the world behind the trophy

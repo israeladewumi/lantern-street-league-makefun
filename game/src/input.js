@@ -73,6 +73,10 @@ export function createInput(canvas) {
       sprint: down('shift'),
       pass: tapped('j', 'z'),
       through: tapped('k', 'x'),
+      cross: tapped('u', 'e'),
+      // Curl: holding A or D while the shot charges leans the
+      // strike into a bend; the meter shows the curl building.
+      curl: shootHeld ? Math.min(1, Math.abs((down('d', 'arrowright') ? 1 : 0) - (down('a', 'arrowleft') ? 1 : 0)) * 0.8 + (down('shift') ? 0.2 : 0)) : 0,
       shootHeld,
       shootReleased: shootWasHeld && !shootHeld,
       tackle: tapped('l', 'c'),

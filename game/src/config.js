@@ -1,8 +1,12 @@
 // Lantern Street League: every shared number the match, the AI, the
 // cup, the league and the HUD agree on. The entry title quotes
 // several of these constants, so they live here and only here:
-// 16 clubs, 112 named players, 60 medals, 8 lantern stadiums,
-// 5 modes, 6 formations, 6 shot zones and a 6-round cup.
+// 7-a-side matches, 16 clubs, 112 named players, 84 medals,
+// 8 lantern stadiums, 5 modes, 6 formations, 6 shot zones and a
+// 6-round cup. Version 4 adds the worked-move build-up bonus,
+// curling shots, crosses and headers, corner and free-kick
+// set pieces, yellow and red cards, the two-man pressing trap
+// and the crowd surge meter.
 
 export const STEP = 1 / 60;
 export const CANVAS = { width: 1280, height: 720 };
@@ -16,7 +20,11 @@ export const GOAL = { mouth: 152, depth: 30, postRadius: 5, barHeight: 1.0 };
 // ends it early, and a level score at full-time goes to a
 // thirty-second golden goal. The keeper and defence tuning in
 // world.js and ai.js is set so the clock ends most matches.
-export const SQUAD_SIZE = 5;
+// Seven-a-side: a keeper and six outfield players, so passing
+// triangles, a pressing pair and a far-post runner all exist at
+// once. The pool stays seven named players per club, so every
+// named player takes the pitch.
+export const SQUAD_SIZE = 7;
 export const SQUAD_POOL = 7;
 export const HALVES = 2;
 export const HALF_SECONDS = 90;
@@ -71,7 +79,53 @@ export const STYLE = {
   oneTwoBonus: 50000,
   throughBallBonus: 40000,
   postBonus: 15000,
+  curlBonus: 50000,
+  headerBonus: 40000,
+  crossBonus: 35000,
+  setPieceBonus: 45000,
 };
+
+// The worked move: a goal that ends a move of three or more
+// completed passes pays double style, because shaping a move
+// through the press is the skill the festival prices highest.
+// The pass counter on the HUD shows the move building.
+export const BUILDUP_PASSES = 3;
+export const BUILDUP_STYLE_MULT = 2;
+
+// Curl: leaning into the shot bends it in flight. A curled
+// finish (curl of 0.5 or more) pays the curl bonus and is
+// harder for the keeper to read, because the ball arrives
+// laterally displaced from where it was struck.
+export const CURL_MAX = 1;
+export const CURL_BONUS_AT = 0.5;
+export const CURL_ACCEL = 460;
+
+// The pressing trap: two defenders closing inside the trap
+// radius drain the carrier's stamina and sharpen their tackles,
+// so carrying into a touchline trap is a real risk and passing
+// out of it is a real skill.
+export const PRESS_TRAP_RADIUS = 58;
+export const PRESS_TRAP_STAMINA_DRAIN = 8;
+export const PRESS_TRAP_TACKLE_BONUS = 0.10;
+
+// Cards: a late tackle from behind is a foul, a second foul by
+// the same player is a yellow card, and a second yellow sends
+// him off: his team plays the rest of the match a man short.
+export const FOULS_PER_YELLOW = 3;
+export const YELLOWS_PER_RED = 2;
+
+// The crowd surge: the festival crowd's noise meter rises on
+// chances and goals and falls in quiet spells. A goal scored
+// while the meter is full pays a quarter more style, and the
+// stands bounce in time with the meter.
+export const CROWD_FULL_AT = 0.85;
+export const CROWD_SURGE_BONUS_PCT = 0.25;
+
+// Set pieces: a corner is crossed to the far post for a header,
+// a free kick in the attacking third is struck direct with a
+// two-man wall to beat. Both pay the set-piece bonus on a goal.
+export const WALL_SIZE = 2;
+export const CROSS_SPEED = 520;
 
 // The counter window: a top-bin attempt that does not go in springs
 // the defending team forward for three and a half seconds of extra
@@ -81,38 +135,45 @@ export const COUNTER_SPEED_MULT = 1.12;
 
 // Team shot cooldown for AI carriers, and the shared passing
 // cadence both teams keep, so possession stays honest.
-export const TEAM_SHOT_COOLDOWN = 6.5;
-export const CARRIER_HOLD_SECONDS = 0.55;
-export const PASS_COOLDOWN_SECONDS = 0.8;
+export const TEAM_SHOT_COOLDOWN = 7.2;
+export const CARRIER_HOLD_SECONDS = 0.35;
+export const PASS_COOLDOWN_SECONDS = 0.55;
 
-// Six named street shapes. Spots are normalised: x runs from a
-// team's own goal (0) to the goal it attacks (1), y across the
-// pitch (0 top, 1 bottom).
+// Six named seven-a-side shapes. Spots are normalised: x runs
+// from a team's own goal (0) to the goal it attacks (1), y
+// across the pitch (0 top, 1 bottom). Slot 4 is the pivot who
+// attacks the far post, slot 6 the second forward.
 export const FORMATIONS = [
-  { name: '1-2-1 Diamond', spots: [
-    { x: 0.06, y: 0.50, role: 'Keeper' }, { x: 0.30, y: 0.50, role: 'Fix' },
-    { x: 0.52, y: 0.24, role: 'Wing' }, { x: 0.52, y: 0.76, role: 'Wing' },
-    { x: 0.78, y: 0.50, role: 'Pivot' } ] },
-  { name: '2-2', spots: [
-    { x: 0.06, y: 0.50, role: 'Keeper' }, { x: 0.28, y: 0.30, role: 'Defender' },
-    { x: 0.28, y: 0.70, role: 'Defender' }, { x: 0.68, y: 0.30, role: 'Forward' },
-    { x: 0.68, y: 0.70, role: 'Forward' } ] },
-  { name: '3-1', spots: [
-    { x: 0.06, y: 0.50, role: 'Keeper' }, { x: 0.26, y: 0.22, role: 'Defender' },
-    { x: 0.26, y: 0.50, role: 'Defender' }, { x: 0.26, y: 0.78, role: 'Defender' },
-    { x: 0.74, y: 0.50, role: 'Pivot' } ] },
-  { name: '1-1-2', spots: [
-    { x: 0.06, y: 0.50, role: 'Keeper' }, { x: 0.30, y: 0.50, role: 'Fix' },
-    { x: 0.55, y: 0.50, role: 'Playmaker' }, { x: 0.74, y: 0.28, role: 'Forward' },
-    { x: 0.74, y: 0.72, role: 'Forward' } ] },
-  { name: '2-1-1', spots: [
-    { x: 0.06, y: 0.50, role: 'Keeper' }, { x: 0.27, y: 0.32, role: 'Defender' },
-    { x: 0.27, y: 0.68, role: 'Defender' }, { x: 0.54, y: 0.50, role: 'Playmaker' },
-    { x: 0.78, y: 0.50, role: 'Pivot' } ] },
-  { name: '2-1-2 Lantern', spots: [
-    { x: 0.06, y: 0.50, role: 'Keeper' }, { x: 0.24, y: 0.28, role: 'Defender' },
-    { x: 0.24, y: 0.72, role: 'Defender' }, { x: 0.50, y: 0.50, role: 'Playmaker' },
-    { x: 0.76, y: 0.34, role: 'Forward' } ] },
+  { name: '2-3-1 Diamond', spots: [
+    { x: 0.05, y: 0.50, role: 'Keeper' }, { x: 0.24, y: 0.30, role: 'Defender' },
+    { x: 0.24, y: 0.70, role: 'Defender' }, { x: 0.48, y: 0.50, role: 'Playmaker' },
+    { x: 0.76, y: 0.50, role: 'Pivot' }, { x: 0.50, y: 0.16, role: 'Wing' },
+    { x: 0.50, y: 0.84, role: 'Wing' } ] },
+  { name: '3-2-1', spots: [
+    { x: 0.05, y: 0.50, role: 'Keeper' }, { x: 0.22, y: 0.20, role: 'Defender' },
+    { x: 0.22, y: 0.80, role: 'Defender' }, { x: 0.46, y: 0.34, role: 'Midfield' },
+    { x: 0.76, y: 0.50, role: 'Pivot' }, { x: 0.22, y: 0.50, role: 'Defender' },
+    { x: 0.46, y: 0.66, role: 'Midfield' } ] },
+  { name: '2-2-2', spots: [
+    { x: 0.05, y: 0.50, role: 'Keeper' }, { x: 0.24, y: 0.28, role: 'Defender' },
+    { x: 0.24, y: 0.72, role: 'Defender' }, { x: 0.48, y: 0.30, role: 'Midfield' },
+    { x: 0.74, y: 0.34, role: 'Pivot' }, { x: 0.48, y: 0.70, role: 'Midfield' },
+    { x: 0.74, y: 0.66, role: 'Forward' } ] },
+  { name: '1-3-2', spots: [
+    { x: 0.05, y: 0.50, role: 'Keeper' }, { x: 0.26, y: 0.50, role: 'Fix' },
+    { x: 0.48, y: 0.20, role: 'Wing' }, { x: 0.48, y: 0.80, role: 'Wing' },
+    { x: 0.74, y: 0.34, role: 'Pivot' }, { x: 0.50, y: 0.50, role: 'Playmaker' },
+    { x: 0.74, y: 0.66, role: 'Forward' } ] },
+  { name: '3-1-2', spots: [
+    { x: 0.05, y: 0.50, role: 'Keeper' }, { x: 0.23, y: 0.22, role: 'Defender' },
+    { x: 0.23, y: 0.78, role: 'Defender' }, { x: 0.52, y: 0.50, role: 'Playmaker' },
+    { x: 0.75, y: 0.36, role: 'Pivot' }, { x: 0.23, y: 0.50, role: 'Defender' },
+    { x: 0.75, y: 0.64, role: 'Forward' } ] },
+  { name: '2-1-3 Lantern', spots: [
+    { x: 0.05, y: 0.50, role: 'Keeper' }, { x: 0.24, y: 0.30, role: 'Defender' },
+    { x: 0.24, y: 0.70, role: 'Defender' }, { x: 0.48, y: 0.50, role: 'Playmaker' },
+    { x: 0.74, y: 0.50, role: 'Pivot' }, { x: 0.72, y: 0.18, role: 'Wing' },
+    { x: 0.72, y: 0.82, role: 'Wing' } ] },
 ];
 
 // Three difficulty tiers: opponent legs, reaction time, pressing
@@ -135,13 +196,13 @@ export const CUP_ROUNDS = [
   { id: 'final', name: 'LANTERN CUP FINAL' },
 ];
 
-export const PLAYER_RADIUS = 14;
-export const BALL_RADIUS = 8;
+export const PLAYER_RADIUS = 16;
+export const BALL_RADIUS = 9.5;
 export const RUN_SPEED = 215;
 export const SPRINT_SPEED = 300;
 export const KEEPER_SPEED = 268;
-export const PASS_SPEED = 450;
-export const THROUGH_SPEED = 540;
+export const PASS_SPEED = 505;
+export const THROUGH_SPEED = 565;
 export const BALL_FRICTION = 0.55;
 export const TACKLE_RANGE = 30;
 export const STAMINA_MAX = 100;

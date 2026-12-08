@@ -153,16 +153,16 @@ check('downpour AI-vs-AI fair', rainPoss >= 32 && rainPoss <= 68, `poss=${rainPo
 
 // Test 8: title numbers are true in code.
 // "LANTERN STREET LEAGUE: top bins pay x3, miss and the counter
-//  flies - 16 clubs, 112 named players, 60 medals, 8 lantern
-//  stadiums, 5 modes, 6 shot zones"
-const title = 'LANTERN STREET LEAGUE: top bins pay x3, miss and the counter flies - 16 clubs, 112 named players, 60 medals, 8 lantern stadiums, 5 modes, 6 shot zones';
+//  flies - 7-a-side, 16 clubs, 112 players, 84 medals,
+//  8 stadiums, 5 modes, curl, corners, cards"
+const title = 'LANTERN STREET LEAGUE: top bins pay x3, miss and the counter flies - 7-a-side, 16 clubs, 112 players, 84 medals, 8 stadiums, 5 modes, curl, corners, cards';
 check('title 100-160 chars', title.length >= 100 && title.length <= 160, `chars=${title.length}`);
 check('title >=5 numbers', (title.match(/\d+/g) || []).length >= 5, `numbers=${(title.match(/\d+/g) || []).join(',')}`);
 check('16 clubs', CLUBS.length === 16, `clubs=${CLUBS.length}`);
 check('112 named players', totalNamedPlayers() === 112, `players=${totalNamedPlayers()}`);
 check('112 unique names', new Set(CLUBS.flatMap((c) => c.players.map((p) => p.name))).size === 112, 'unique=112');
 check('16 stars', CLUBS.every((c) => c.star && c.star.starId) && STARS.length === 16, `stars=${CLUBS.map((c) => c.star.name).join(', ')}`);
-check('60 medals', MEDALS.length === 60, `medals=${MEDALS.length}`);
+check('84 medals', MEDALS.length === 84, `medals=${MEDALS.length}`);
 check('8 stadiums', STADIUMS.length === 8, `stadiums=${STADIUMS.map((s) => s.name).join(', ')}`);
 check('8 weathers', WEATHERS.length === 8, `weathers=${WEATHERS.map((w) => w.name).join(', ')}`);
 check('5 modes', MODES.length === 5, `modes=${MODES.map((m) => m.name).join(', ')}`);
@@ -170,8 +170,54 @@ check('6 training challenges', CHALLENGES.length === 6, `challenges=${CHALLENGES
 check('6 formations', FORMATIONS.length === 6, `formations=${FORMATIONS.map((f) => f.name).join(', ')}`);
 check('6 shot zones, top bins x3', SHOT_ZONES.length === 6 && SHOT_ZONES.filter((z) => z.label === 'top bins').every((z) => z.styleMult === 3), `zones=${SHOT_ZONES.length}`);
 check('6-round cup', CUP_ROUNDS.length === 6, `rounds=${CUP_ROUNDS.map((r) => r.name).join(', ')}`);
-check('5-a-side, 2x90s, first to 5', SQUAD_SIZE === 5 && HALVES === 2 && HALF_SECONDS === 90 && WIN_GOALS === 5, `squad=${SQUAD_SIZE}`);
+check('7-a-side, 2x90s, first to 5', SQUAD_SIZE === 7 && HALVES === 2 && HALF_SECONDS === 90 && WIN_GOALS === 5, `squad=${SQUAD_SIZE}`);
+check('formations hold 7 spots', FORMATIONS.every((f) => f.spots.length === 7), `spots=${FORMATIONS.map((f) => f.spots.length).join(',')}`);
 check('3 difficulties, 4 celebrations', DIFFICULTIES.length === 3 && CELEBRATIONS.length === 4, `celebrations=${CELEBRATIONS.map((c) => c.name).join(', ')}`);
+
+// Test 9: version-4 systems price and fire for real. Worked
+// moves double, curl and headers add their bonuses, set pieces
+// deliver, cards can send a player off, and the crowd meter
+// moves. Pricing is checked directly; the live systems are
+// checked over several AI-vs-AI matches.
+const worked = priceGoal({ zoneLabel: 'far post', firstTime: false, keeperWrongWay: false, curl: 0 }, null, { movePasses: 5 });
+const unworked = priceGoal({ zoneLabel: 'far post', firstTime: false, keeperWrongWay: false, curl: 0 }, null, { movePasses: 1 });
+check('worked move doubles style', worked.workedMove && worked.total === unworked.total * 2, `worked=${worked.total} plain=${unworked.total}`);
+const curledHeader = priceGoal(
+  { zoneLabel: 'top bins', firstTime: true, keeperWrongWay: false, curl: 0.8, header: true, fromCross: true, setPiece: 'corner' },
+  null,
+  { movePasses: 2, crowd: { level: 1 } },
+);
+check('curl+header+cross+corner+crowd itemised', curledHeader.parts.length >= 6 && curledHeader.curled && curledHeader.header && curledHeader.setPiece === 'corner' && curledHeader.crowdSurge, `parts=${curledHeader.parts.map((p) => p.label).join(' | ')} total=${curledHeader.total}`);
+
+let v4Corners = 0;
+let v4Crosses = 0;
+let v4Headers = 0;
+let v4Worked = 0;
+let v4Press = 0;
+let v4Cards = 0;
+let v4CrowdPeak = 0;
+let v4Passes = 0;
+for (let seed = 21; seed <= 36; seed += 1) {
+  const w = aiVsAi(seed, 'clear');
+  const s = w.state.stats;
+  v4Corners += s[0].corners + s[1].corners;
+  v4Crosses += s[0].crosses + s[1].crosses;
+  v4Headers += s[0].headers + s[1].headers;
+  v4Worked += s[0].workedMoves + s[1].workedMoves;
+  v4Press += s[0].pressTurnovers + s[1].pressTurnovers;
+  v4Cards += s[0].yellows + s[1].yellows + s[0].reds + s[1].reds;
+  v4CrowdPeak = Math.max(v4CrowdPeak, w.state.crowd.peak);
+  v4Passes += s[0].passes + s[1].passes;
+  check(`v4 match seed ${seed} ends`, w.state.phase === 'fulltime', `score=${w.state.score[0]}-${w.state.score[1]} reason=${w.state.winReason} passes=${s[0].passes}-${s[1].passes} corners=${s[0].corners + s[1].corners} crosses=${s[0].crosses + s[1].crosses}`);
+}
+check('corners delivered in play', v4Corners >= 1, `corners=${v4Corners}`);
+check('crosses swung in play', v4Crosses >= 4, `crosses=${v4Crosses}`);
+check('headers attempted in play', v4Headers >= 1, `headers=${v4Headers}`);
+check('worked-move goals scored', v4Worked >= 1, `worked=${v4Worked}`);
+check('press trap wins balls', v4Press >= 1, `pressTurnovers=${v4Press}`);
+check('cards shown in play', v4Cards >= 1, `cards=${v4Cards}`);
+check('crowd reaches full voice', v4CrowdPeak >= 0.99, `peak=${v4CrowdPeak.toFixed(2)}`);
+check('7v7 passing volume', v4Passes / 16 >= 180, `meanPassesPerMatch=${(v4Passes / 16).toFixed(1)}`);
 
 console.log(failures === 0 ? 'PLAYTEST ALL PASS' : `PLAYTEST ${failures} FAILURES`);
 process.exitCode = failures === 0 ? 0 : 1;

@@ -5,15 +5,21 @@
 // style math in millions, lantern rows that light as goals land,
 // the one-rule hook banner in every frame, the counter warning,
 // scorer banners itemising every bonus, the cup hub with four
-// group tables, the bracket and the sixty-medal wall, the league
-// table, the shootout scene and the trophy full-time. Drawn
-// fresh every frame from state; this file decides nothing.
+// group tables, the bracket and the eighty-four-medal wall, the
+// league table, the shootout scene and the trophy full-time.
+// Version 4 draws the systems the match now runs: stamina bars
+// and card pips on every player, the pressing-trap ring, the
+// worked-move pass counter, curling shot trails, proper penalty
+// boxes and corner flags, and a crowd that bounces with its
+// surge meter. Drawn fresh every frame from state; this file
+// decides nothing.
 
 import {
-  CANVAS, COUNTER_SECONDS, COURT, CUP_ROUNDS, DIFFICULTIES, FORMATIONS, GOAL,
+  BUILDUP_PASSES, CANVAS, COUNTER_SECONDS, COURT, CUP_ROUNDS, DIFFICULTIES, FORMATIONS, GOAL,
   HOOK_LINE, LANTERNS_TO_SURGE, PLAYER_RADIUS, POWER, SHOT_ZONES, WIN_GOALS,
 } from './config.js';
 import { attackGoalX, clamp, goalCentreY } from './ai.js';
+import { crowdBounce, crowdIsFull, crowdLabel } from './crowd.js';
 import { CLUBS, totalNamedPlayers } from './clubs.js';
 import { MEDALS, medalById, medalCount } from './medals.js';
 import { MODES } from './modes.js';
@@ -133,14 +139,29 @@ export function createRenderer(canvas) {
       const align = alignRight ? 'right' : 'left';
       text(club.name.toUpperCase(), nameX, 27, 18, '#ffffff', align, '900');
       text(`${FORMATIONS[state.formationIndex[side]].name} · ATK ${club.attack} DEF ${club.defence} · ★ ${club.star.name} ${club.star.ovr}`, nameX, 47, 11.5, '#f5d9a8', align, '600');
-      text(`STYLE ${formatStyle(shootout ? shootout.style[side] : state.style[side].total)}`, nameX, 66, 15, GOLD, align, '900');
+      const hubSeason = view.cup || view.league;
+      const hubStyle = hubSeason && (screen === SCREEN_CUPHUB || screen === SCREEN_LEAGUEHUB)
+        ? side === 0
+          ? hubSeason.playerStyleTotal
+          : (hubSeason.table[state.clubIndex[1]] ? hubSeason.table[state.clubIndex[1]].style : 0)
+        : null;
+      text(`STYLE ${formatStyle(shootout ? shootout.style[side] : hubStyle !== null ? hubStyle : state.style[side].total)}`, nameX, 66, 15, GOLD, align, '900');
       drawLanternRow(state, side, alignRight ? 1232 : 56, 82, alignRight);
     }
     panel(468, 16, 344, 70, 10);
-    text(shootout ? `${shootout.scored[0]}  -  ${shootout.scored[1]}` : `${state.score[0]}  -  ${state.score[1]}`, 640, 36, 33, '#ffffff', 'center', '900');
-    const halfLabel = shootout ? 'SHOOTOUT' : state.phase === 'fulltime' ? 'FULL-TIME' : state.mode === 'golden' ? 'GOLDEN GOAL' : state.golden ? 'GOLDEN GOAL' : state.half === 1 ? '1ST HALF' : '2ND HALF';
-    text(shootout ? `PENS ${shootout.taken[0]}-${shootout.taken[1]}${shootout.suddenDeath ? ' · SUDDEN DEATH' : ''}` : `${formatClock(state.clock)}  ${halfLabel}  ${world.broadcastMinute()}'`, 640, 59, 13.5, GOLD, 'center', '700');
-    text(`${state.matchLabel} · ${stadium.name} · ${state.weather.name}`, 640, 77, 10.5, '#f5d9a8', 'center', '800');
+    const hubScreen = screen === SCREEN_CUPHUB || screen === SCREEN_LEAGUEHUB;
+    if (hubScreen) {
+      // On final eve the centre panel previews the tie instead
+      // of showing a kickoff clock that has not started.
+      text(state.matchLabel, 640, 33, 17, '#ffffff', 'center', '900');
+      text('KICK-OFF NEXT · 7-A-SIDE', 640, 55, 13.5, GOLD, 'center', '800');
+      text(`${stadium.name} · ${state.weather.name}`, 640, 75, 10.5, '#f5d9a8', 'center', '700');
+    } else {
+      text(shootout ? `${shootout.scored[0]}  -  ${shootout.scored[1]}` : `${state.score[0]}  -  ${state.score[1]}`, 640, 36, 33, '#ffffff', 'center', '900');
+      const halfLabel = shootout ? 'SHOOTOUT' : state.phase === 'fulltime' ? 'FULL-TIME' : state.mode === 'golden' ? 'GOLDEN GOAL' : state.golden ? 'GOLDEN GOAL' : state.half === 1 ? '1ST HALF' : '2ND HALF';
+      text(shootout ? `PENS ${shootout.taken[0]}-${shootout.taken[1]}${shootout.suddenDeath ? ' · SUDDEN DEATH' : ''}` : `${halfLabel}  ${world.broadcastMinute()}'`, 640, 59, 14.5, GOLD, 'center', '800');
+      text(`${state.matchLabel} · ${stadium.name} · ${state.weather.name}`, 640, 77, 10.5, '#f5d9a8', 'center', '800');
+    }
     const s0 = state.stats[0];
     const s1 = state.stats[1];
     if (shootout) {
@@ -149,12 +170,19 @@ export function createRenderer(canvas) {
       text('Best of 5 · sudden death if level', 316, 67, 11, '#cbb28a', 'left', '500');
       text(`Pens scored ${shootout.scored[1]} of ${shootout.taken[1]}`, 964, 27, 12.5, '#ffe9c4', 'right', '600');
       text(`Keeper reads the corners`, 964, 47, 12.5, '#ffe9c4', 'right', '600');
+    } else if (hubScreen) {
+      const season0 = view.cup || view.league;
+      text(`Cup style banked ${formatStyle(season0 ? season0.playerStyleTotal : 0)}`, 316, 27, 12, '#ffe9c4', 'left', '600');
+      text(season0 ? `Season: ${season0.season.wins} wins · ${season0.season.topBins} top bins · ${season0.season.workedMoveGoals || 0} worked` : 'Seven-a-side festival football', 316, 47, 11.5, '#ffe9c4', 'left', '600');
+      text('Top bins pay x3 · worked moves pay x2', 316, 67, 11, '#cbb28a', 'left', '500');
+      text(`16 clubs · 112 players · ${MEDALS.length} medals`, 964, 27, 12.5, '#ffe9c4', 'right', '600');
+      text('8 stadiums · 5 modes · curl, corners, cards', 964, 47, 12, '#ffe9c4', 'right', '600');
     } else {
-      text(`Shots ${s0.shots} (${s0.onTarget} on) · Saves ${s0.saves}`, 316, 27, 12.5, '#ffe9c4', 'left', '600');
-      text(`Poss ${world.possessionPercent(0)}% · Pass ${s0.passes} · Posts ${s0.posts}`, 316, 47, 12.5, '#ffe9c4', 'left', '600');
-      text(state.mode === 'golden' ? 'First goal wins · style decides 0-0' : state.golden ? 'Golden goal: next goal wins' : `First to ${WIN_GOALS} or lead at FT`, 316, 67, 11, '#cbb28a', 'left', '500');
-      text(`Shots ${s1.shots} (${s1.onTarget} on) · Saves ${s1.saves}`, 964, 27, 12.5, '#ffe9c4', 'right', '600');
-      text(`Poss ${world.possessionPercent(1)}% · Pass ${s1.passes} · Posts ${s1.posts}`, 964, 47, 12.5, '#ffe9c4', 'right', '600');
+      text(`Shots ${s0.shots} (${s0.onTarget} on) · Saves ${s0.saves} · Corners ${s0.corners}`, 316, 27, 12.5, '#ffe9c4', 'left', '600');
+      text(`Poss ${world.possessionPercent(0)}% · Pass ${s0.passes} · Move ${state.movePasses[0]}${state.movePasses[0] >= BUILDUP_PASSES ? ' WORKED x2' : ''}`, 316, 47, 12.5, state.movePasses[0] >= BUILDUP_PASSES ? '#57e389' : '#ffe9c4', 'left', '600');
+      text(state.mode === 'golden' ? 'First goal wins · style decides 0-0' : state.golden ? 'Golden goal: next goal wins' : `First to ${WIN_GOALS} · cards ${s0.yellows}Y ${s0.reds}R`, 316, 67, 11, '#cbb28a', 'left', '500');
+      text(`Shots ${s1.shots} (${s1.onTarget} on) · Saves ${s1.saves} · Corners ${s1.corners}`, 964, 27, 12.5, '#ffe9c4', 'right', '600');
+      text(`Poss ${world.possessionPercent(1)}% · Pass ${s1.passes} · Move ${state.movePasses[1]}${state.movePasses[1] >= BUILDUP_PASSES ? ' WORKED x2' : ''}`, 964, 47, 12.5, state.movePasses[1] >= BUILDUP_PASSES ? '#57e389' : '#ffe9c4', 'right', '600');
     }
     const season = view.cup || view.league;
     if (season) text(`MEDALS ${medalCount(season.medals)}/${MEDALS.length}`, 964, 67, 12, GOLD, 'right', '800');
@@ -209,21 +237,25 @@ export function createRenderer(canvas) {
       ctx.fill();
     }
     const surge = state.lanterns[0] >= LANTERNS_TO_SURGE;
-    const preview = previewGoal(zone, state.charge.firstTime, surge);
-    const mx = clamp(shooter.x - 130, COURT.x + 8, COURT.x + COURT.width - 268);
-    const my = clamp(shooter.y + 46, COURT.y + 8, COURT.y + COURT.height - 92);
-    panel(mx - 8, my - 10, 276, 82, 9);
+    const preview = previewGoal(zone, state.charge.firstTime, surge, state.movePasses[0], state.charge.curl || 0);
+    const mx = clamp(shooter.x - 140, COURT.x + 8, COURT.x + COURT.width - 288);
+    const my = clamp(shooter.y + 50, COURT.y + 8, COURT.y + COURT.height - 100);
+    panel(mx - 8, my - 10, 296, 92, 9);
     ctx.fillStyle = '#3a2a18';
-    ctx.fillRect(mx, my, 260, 11);
+    ctx.fillRect(mx, my, 280, 11);
     ctx.fillStyle = '#57e389';
-    ctx.fillRect(mx + 260 * POWER.sweetLo, my, 260 * (POWER.sweetHi - POWER.sweetLo), 11);
+    ctx.fillRect(mx + 280 * POWER.sweetLo, my, 280 * (POWER.sweetHi - POWER.sweetLo), 11);
     ctx.fillStyle = '#ff7a59';
-    ctx.fillRect(mx + 260 * POWER.skyAt, my, 260 * (1 - POWER.skyAt), 11);
+    ctx.fillRect(mx + 280 * POWER.skyAt, my, 280 * (1 - POWER.skyAt), 11);
     ctx.fillStyle = GOLD;
-    ctx.fillRect(mx, my, 260 * state.charge.value, 11);
-    text('POWER', mx + 130, my + 22, 10, '#ffffff', 'center', '800');
-    text(`${preview.label} = ${formatStyle(preview.total)}`, mx + 130, my + 41, 13.5, GOLD, 'center', '900');
-    text(zone.label === 'top bins' ? 'MISS = COUNTER ON' : surge ? 'SURGE BANKED ON GOAL' : 'STYLE BANKED ON GOAL', mx + 130, my + 59, 10, '#f5d9a8', 'center', '700');
+    ctx.fillRect(mx, my, 280 * state.charge.value, 11);
+    text('POWER', mx + 140, my + 22, 10, '#ffffff', 'center', '800');
+    text(`${preview.label} = ${formatStyle(preview.total)}`, mx + 140, my + 41, 13, GOLD, 'center', '900');
+    const curlPct = Math.round((state.charge.curl || 0) * 100);
+    text(
+      `${preview.workedMove ? `WORKED MOVE ${preview.movePasses} PASSES · ` : `MOVE ${preview.movePasses}/${BUILDUP_PASSES} PASSES · `}CURL ${curlPct}%${zone.label === 'top bins' ? ' · MISS = COUNTER ON' : ''}`,
+      mx + 140, my + 60, 10, preview.workedMove ? '#57e389' : '#f5d9a8', 'center', '700',
+    );
   }
 
   function drawShotLabel(state) {
@@ -246,24 +278,31 @@ export function createRenderer(canvas) {
     const goal = state.lastGoal;
     const club = clubOf(state, goal.team);
     const slide = clamp(state.phaseT / 0.35, 0, 1);
-    const y = 530 + (1 - slide) * 60;
-    panel(200, y, 880, 116, 14);
+    const y = 522 + (1 - slide) * 60;
+    panel(180, y, 920, 124, 14);
     ctx.fillStyle = club.shirt;
-    ctx.fillRect(200, y, 880, 10);
-    text(goal.surge ? 'SURGE GOAL!' : 'GOAL!', 640, y + 27, 29, GOLD, 'center', '900');
+    ctx.fillRect(180, y, 920, 10);
+    text(goal.surge ? 'SURGE GOAL!' : goal.style.workedMove ? 'WORKED-MOVE GOAL!' : 'GOAL!', 640, y + 26, 29, GOLD, 'center', '900');
     const star = goal.scorer.starId ? starById(goal.scorer.starId) : null;
     text(
       `${goal.scorer.number} ${goal.scorer.name}${star ? ` · ${star.title}` : ''}  ${goal.minute}'  -  ${goal.label}`,
-      640, y + 53, 19, '#ffffff', 'center', '700',
+      640, y + 51, 19, '#ffffff', 'center', '700',
     );
-    text(`STYLE +${formatStyle(goal.style.total)}: ${breakdownLine(goal.style)}`, 640, y + 76, 13, GOLD, 'center', '800');
+    // The itemised arithmetic wraps over two lines when the
+    // goal banked many bonuses, so no part is ever cut off.
+    const parts = goal.style.parts;
+    const half = Math.ceil(parts.length / 2);
+    const line1 = parts.slice(0, half).map((p) => `${p.label} ${formatStyle(p.value)}`).join(' + ');
+    const line2 = parts.slice(half).map((p) => `${p.label} ${formatStyle(p.value)}`).join(' + ');
+    text(`STYLE +${formatStyle(goal.style.total)}: ${line1}${line2 ? ' +' : ''}`, 640, y + 73, 12.5, GOLD, 'center', '800');
+    if (line2) text(`${line2} = ${formatStyle(goal.style.total)}`, 640, y + 90, 12.5, GOLD, 'center', '800');
     const lit = Math.min(LANTERNS_TO_SURGE, goal.lanterns[goal.team]);
     const lanternText = goal.lanterns[goal.team] >= LANTERNS_TO_SURGE
       ? `${club.short} LANTERNS FULL - SURGE ARMED!`
       : `${club.short} LANTERNS ${lit}/${LANTERNS_TO_SURGE}`;
     text(
-      `${clubOf(state, 0).short} ${goal.score[0]} - ${goal.score[1]} ${clubOf(state, 1).short} · STYLE ${formatStyle(state.style[0].total)} - ${formatStyle(state.style[1].total)} · ${lanternText} · ${goal.celebration.name}`,
-      640, y + 98, 11.5, '#f5d9a8', 'center', '600',
+      `${clubOf(state, 0).short} ${goal.score[0]} - ${goal.score[1]} ${clubOf(state, 1).short} · STYLE ${formatStyle(state.style[0].total)} - ${formatStyle(state.style[1].total)} · ${lanternText} · ${goal.celebration.name} · CROWD AT FULL VOICE`,
+      640, y + 109, 11, '#f5d9a8', 'center', '600',
     );
     for (let i = 0; i < LANTERNS_TO_SURGE; i += 1) {
       drawLantern(258 + i * 26, y + 30, 9, LANTERN_COLOURS[i % LANTERN_COLOURS.length], i < lit, i);
@@ -297,6 +336,13 @@ export function createRenderer(canvas) {
     text('MOMENTUM', barX - 10, 665, 10, '#f5d9a8', 'right', '800');
     text(`STYLE ${formatStyle(state.style[0].total)}`, 110, 665, 12, GOLD, 'left', '900');
     text(`STYLE ${formatStyle(state.style[1].total)}`, 1170, 665, 12, GOLD, 'right', '900');
+    // The crowd surge meter: full voice pays +25% on the next goal.
+    const crowdW = 150;
+    ctx.fillStyle = '#3a2a18';
+    ctx.fillRect(830, 660, crowdW, 8);
+    ctx.fillStyle = crowdIsFull(state.crowd) ? '#57e389' : GOLD;
+    ctx.fillRect(830, 660, crowdW * state.crowd.level, 8);
+    text(crowdLabel(state.crowd), 990, 665, 9.5, crowdIsFull(state.crowd) ? '#57e389' : '#f5d9a8', 'left', '800');
   }
 
   function drawTrainingOverlay(state, world, view) {
@@ -318,8 +364,8 @@ export function createRenderer(canvas) {
     text('LANTERN STREET LEAGUE', 640, 196, 44, GOLD, 'center', '900');
     text('Festival street football: chase the corners, light the lanterns, mind the counter', 640, 228, 16, '#ffe9c4', 'center', '600');
     text(HOOK_LINE, 640, 254, 15, '#ffffff', 'center', '800');
-    text(`16 clubs · ${totalNamedPlayers()} named players · 60 medals · 8 lantern stadiums · 5 modes · 6 shot zones`, 640, 280, 14, GOLD, 'center', '800');
-    text('Every goal lights a lantern. Three lit lanterns surge the next goal to double style.', 640, 304, 13.5, '#f5d9a8', 'center', '600');
+    text(`7-a-side · 16 clubs · ${totalNamedPlayers()} named players · ${MEDALS.length} medals · 8 lantern stadiums · 5 modes`, 640, 280, 14, GOLD, 'center', '800');
+    text('Worked moves pay x2. Curl it, cross it, head it. Every goal lights a lantern; three surge the next to double.', 640, 304, 13, '#f5d9a8', 'center', '600');
     const modeId = view.modeId || 'cup';
     MODES.forEach((mode, i) => {
       const x = 250 + i * 196;
@@ -400,30 +446,32 @@ export function createRenderer(canvas) {
     } else {
       text('FINAL: semi winners meet', x + 12, y + 182, 12, '#f5d9a8', 'left', '600');
     }
-    text('Golden goal, then style, decides level knockouts', x + 12, y + 228, 10, '#cbb28a', 'left', '500');
-    text(`Cup style banked: ${formatStyle(cup.playerStyleTotal)}`, x + 12, y + 248, 11.5, GOLD, 'left', '800');
+    text('Golden goal, then style, decides level knockouts', x + 12, y + 222, 10, '#cbb28a', 'left', '500');
+    text('Level after golden goal: Lantern Shootout, top-bin pens x3', x + 12, y + 238, 10, '#cbb28a', 'left', '500');
+    text(`Cup style banked: ${formatStyle(cup.playerStyleTotal)} · worked moves ${cup.season.workedMoveGoals || 0} · corners ${cup.season.corners || 0}`, x + 12, y + 256, 11, GOLD, 'left', '800');
   }
 
   function drawMedalWall(earned, x, y, w, h) {
     panel(x, y, w, h, 12);
     text(`MEDAL WALL  ${medalCount(earned)}/${MEDALS.length}`, x + 12, y + 17, 14, GOLD, 'left', '900');
-    text('Finishing · Style · Teamwork · Defence · Drama · Cup · Weather · Modes', x + w - 12, y + 17, 9.5, '#cbb28a', 'right', '500');
-    const cols = 5;
+    text('Finishing · Style · Teamwork · Moves · Set Pieces · Press · Crowd · Cup', x + w - 12, y + 17, 9.5, '#cbb28a', 'right', '500');
+    const cols = 7;
+    const rows = Math.ceil(MEDALS.length / cols);
     const cellW = (w - 24) / cols;
-    const rowH = (h - 38) / 12;
+    const rowH = (h - 40) / rows;
     MEDALS.forEach((medal, i) => {
       const isEarned = earned.has(medal.id);
       const cx = x + 12 + (i % cols) * cellW;
-      const cy = y + 36 + Math.floor(i / cols) * rowH;
+      const cy = y + 38 + Math.floor(i / cols) * rowH + rowH / 2;
       ctx.fillStyle = isEarned ? GOLD : 'rgba(255,255,255,0.14)';
       ctx.beginPath();
-      ctx.arc(cx + 6, cy, 5, 0, Math.PI * 2);
+      ctx.arc(cx + 5, cy, 4.2, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = isEarned ? '#241611' : 'rgba(255,255,255,0.3)';
       ctx.beginPath();
-      ctx.arc(cx + 6, cy, 2, 0, Math.PI * 2);
+      ctx.arc(cx + 5, cy, 1.7, 0, Math.PI * 2);
       ctx.fill();
-      text(medal.name, cx + 15, cy, 9.5, isEarned ? '#ffffff' : 'rgba(255,255,255,0.42)', 'left', isEarned ? '700' : '500');
+      text(medal.name, cx + 13, cy, 8.2, isEarned ? '#ffffff' : 'rgba(255,255,255,0.42)', 'left', isEarned ? '700' : '500');
     });
   }
 
@@ -521,10 +569,12 @@ export function createRenderer(canvas) {
     ctx.restore();
   }
 
-  function drawFulltime(state, world, view) {
+  function drawFulltime(state, world, view, frame) {
     const cup = view.cup;
     const league = view.league;
-    panel(120, 124, 1040, 530, 18);
+    // A narrower panel than before: the celebrating winners and
+    // the bouncing stands stay visible around the ledger.
+    panel(210, 124, 860, 502, 18);
     const clubs = [clubOf(state, 0), clubOf(state, 1)];
     const isFinal = state.roundId === 'final';
     const tiebreakChampion = isFinal && state.winner === null && cup && cup.champion !== null ? cup.champion : null;
@@ -557,45 +607,64 @@ export function createRenderer(canvas) {
     const rows = [
       ['Shots (on target)', `${state.stats[0].shots} (${state.stats[0].onTarget})`, `${state.stats[1].shots} (${state.stats[1].onTarget})`],
       ['Possession', `${world.possessionPercent(0)}%`, `${world.possessionPercent(1)}%`],
-      ['Passes', String(state.stats[0].passes), String(state.stats[1].passes)],
+      ['Passes · best move', `${state.stats[0].passes} · ${state.stats[0].bestMovePasses} passes`, `${state.stats[1].passes} · ${state.stats[1].bestMovePasses} passes`],
+      ['Corners · Crosses', `${state.stats[0].corners} · ${state.stats[0].crosses}`, `${state.stats[1].corners} · ${state.stats[1].crosses}`],
       ['Saves · Posts', `${state.stats[0].saves} · ${state.stats[0].posts}`, `${state.stats[1].saves} · ${state.stats[1].posts}`],
+      ['Cards (Y · R)', `${state.stats[0].yellows} · ${state.stats[0].reds}`, `${state.stats[1].yellows} · ${state.stats[1].reds}`],
       ['Lanterns lit · Surges', `${state.lanternsLitTotal[0]} · ${state.surgesTotal[0]}`, `${state.lanternsLitTotal[1]} · ${state.surgesTotal[1]}`],
-      ['Tackles won', String(state.stats[0].tackles), String(state.stats[1].tackles)],
+      ['Press turnovers', String(state.stats[0].pressTurnovers), String(state.stats[1].pressTurnovers)],
     ];
-    const statsTop = isFinal ? 330 : 288;
-    text(clubs[0].short, 380, statsTop, 15, clubs[0].shirt, 'center', '900');
-    text(clubs[1].short, 900, statsTop, 15, clubs[1].shirt, 'center', '900');
+    const statsTop = isFinal ? 326 : 288;
+    text(clubs[0].short, 400, statsTop, 15, clubs[0].shirt, 'center', '900');
+    text(clubs[1].short, 880, statsTop, 15, clubs[1].shirt, 'center', '900');
     rows.forEach((row, i) => {
-      const y = statsTop + 22 + i * 19;
-      text(row[1], 380, y, 13.5, '#ffffff', 'center', '700');
-      text(row[0], 640, y, 12.5, '#f5d9a8', 'center', '500');
-      text(row[2], 900, y, 13.5, '#ffffff', 'center', '700');
+      const y = statsTop + 20 + i * 16;
+      text(row[1], 400, y, 13, '#ffffff', 'center', '700');
+      text(row[0], 640, y, 12, '#f5d9a8', 'center', '500');
+      text(row[2], 880, y, 13, '#ffffff', 'center', '700');
     });
     const top = world.topScorer();
-    const scorerTop = statsTop + 22 + rows.length * 19 + 8;
+    const scorerTop = statsTop + 20 + rows.length * 16 + 6;
     if (top) text(`Top scorer: ${top.name} (${clubs[top.team].short}) - ${top.count} goal${top.count === 1 ? '' : 's'}`, 640, scorerTop, 14, '#57e389', 'center', '700');
     for (const side of [0, 1]) {
       const mine = state.scorers.filter((g) => g.team === side);
-      const x = side === 0 ? 400 : 880;
+      const x = side === 0 ? 410 : 870;
       mine.slice(0, 4).forEach((goal, i) => {
-        text(`${goal.minute}' ${goal.name} - ${goal.label} +${formatStyle(goal.styleTotal)}`, x, scorerTop + 22 + i * 15, 11, '#ffffff', 'center', '500');
+        text(`${goal.minute}' ${goal.name} - ${goal.label} +${formatStyle(goal.styleTotal)}`, x, scorerTop + 19 + i * 14, 10.5, '#ffffff', 'center', '500');
       });
     }
     const season = cup || league;
     if (season && season.newMedals && season.newMedals.length > 0) {
-      text(`MEDALS UNLOCKED: ${season.newMedals.map((id) => medalById(id).name).join(' · ')}`, 640, 566, 12.5, GOLD, 'center', '900');
+      text(`MEDALS UNLOCKED: ${season.newMedals.map((id) => medalById(id).name).join(' · ')}`, 640, 558, 12.5, GOLD, 'center', '900');
     } else if (view.newMedals && view.newMedals.length > 0) {
-      text(`MEDALS UNLOCKED: ${view.newMedals.map((id) => medalById(id).name).join(' · ')}`, 640, 566, 12.5, GOLD, 'center', '900');
+      text(`MEDALS UNLOCKED: ${view.newMedals.map((id) => medalById(id).name).join(' · ')}`, 640, 558, 12.5, GOLD, 'center', '900');
     }
     if (cup && isFinal) {
       const s = cup.season;
-      text(`Cup run: ${formatStyle(cup.playerStyleTotal)} style · ${s.topBins} top bins · ${s.lanterns} lanterns · ${s.surges} surges · medals ${medalCount(cup.medals)}/${MEDALS.length}`, 640, 588, 12, '#ffe9c4', 'center', '700');
-      text(`Bracket: ${cup.quarters.map((q, i) => `QF${i + 1} ${knockoutLabel(q, '-')}`).join(' · ')}`, 640, 606, 10.5, '#cbb28a', 'center', '500');
-      text(`Semis: ${cup.semis.map((q, i) => `SF${i + 1} ${knockoutLabel(q, '-')}`).join(' · ')} · 16 clubs · 112 players · 60 medals`, 640, 622, 10.5, '#cbb28a', 'center', '500');
+      text(`Cup run: ${formatStyle(cup.playerStyleTotal)} style · ${s.topBins} top bins · ${s.workedMoveGoals || 0} worked moves · ${s.lanterns} lanterns · medals ${medalCount(cup.medals)}/${MEDALS.length}`, 640, 574, 12, '#ffe9c4', 'center', '700');
+      text(`Bracket: ${cup.quarters.map((q, i) => `QF${i + 1} ${knockoutLabel(q, '-')}`).join(' · ')}`, 640, 588, 10.5, '#cbb28a', 'center', '500');
+      text(`Semis: ${cup.semis.map((q, i) => `SF${i + 1} ${knockoutLabel(q, '-')}`).join(' · ')} · 7-a-side · 16 clubs · 112 players · ${MEDALS.length} medals`, 640, 602, 10.5, '#cbb28a', 'center', '500');
     } else if (season && season.lastConsequence) {
       text(season.lastConsequence, 640, 590, 12.5, '#ffffff', 'center', '700');
     }
-    text(season ? 'Press Enter to continue' : 'Press Enter for a rematch', 640, 640, 13, GOLD, 'center', '700');
+    text(
+      isFinal && state.winner === 0 ? 'LANTERN ROW LIFT THE CUP UNDER THE LANTERNS' : season ? 'SEASON COMPLETE · THE FESTIVAL GOES ON' : 'FULL-TIME · ENTER FOR A REMATCH',
+      640, 618, 13, GOLD, 'center', '900',
+    );
+    // The winners celebrate in a row on the pitch below the
+    // ledger, arms wide under the lanterns.
+    if (state.winner !== null && state.winner !== undefined) {
+      const winners = state.players.filter((p) => p.team === state.winner && p.active);
+      winners.forEach((player, i) => {
+        const keepX = player.x;
+        const keepY = player.y;
+        player.x = 640 + (i - (winners.length - 1) / 2) * 92;
+        player.y = 648;
+        drawPlayer(state, player, frame);
+        player.x = keepX;
+        player.y = keepY;
+      });
+    }
   }
 
   function drawShootout(state, world, view, frame) {
@@ -827,7 +896,6 @@ export function createRenderer(canvas) {
     ctx.fillStyle = 'rgba(70,45,20,0.92)';
     ctx.fillRect(0, 124, COURT.x - 6, COURT.height + 30);
     ctx.fillRect(COURT.x + COURT.width + 6, 124, CANVAS.width - COURT.x - COURT.width - 6, COURT.height + 30);
-    const bounce = state.crowd * 4;
     const clubs = [clubOf(state, 0), clubOf(state, 1)];
     for (const side of [0, 1]) {
       const baseX = side === 0 ? 8 : COURT.x + COURT.width + 14;
@@ -835,7 +903,7 @@ export function createRenderer(canvas) {
         for (let col = 0; col < 4; col += 1) {
           const i = side * 200 + row * 4 + col;
           const x = baseX + col * 19 + (row % 2) * 7;
-          const y = 168 + row * 32 + Math.sin(frame * 0.25 + i * 1.3) * bounce * 0.4;
+          const y = 168 + row * 32 - crowdBounce(state.crowd, frame, i);
           ctx.fillStyle = SKIN_TONES[Math.floor(hash(i) * SKIN_TONES.length)];
           ctx.beginPath();
           ctx.arc(x, y, 5, 0, Math.PI * 2);
@@ -878,12 +946,12 @@ export function createRenderer(canvas) {
     }
     const centreX = COURT.x + COURT.width / 2;
     const centreY = goalCentreY();
-    ctx.fillStyle = 'rgba(255,217,77,0.16)';
+    ctx.fillStyle = 'rgba(255,217,77,0.13)';
     ctx.beginPath();
-    ctx.arc(centreX, centreY, 66, 0, Math.PI * 2);
+    ctx.arc(centreX, centreY, 62, 0, Math.PI * 2);
     ctx.fill();
-    drawLantern(centreX, centreY - 8, 20, '#e8483f', true, 0);
-    text('LANTERN STREET LEAGUE', centreX, centreY + 30, 11, 'rgba(255,246,224,0.85)', 'center', '800');
+    drawLantern(centreX, centreY - 6, 13, '#e8483f', true, 0);
+    text('LANTERN STREET LEAGUE', centreX, centreY + 26, 10, 'rgba(255,246,224,0.8)', 'center', '800');
     ctx.strokeStyle = 'rgba(255,250,238,0.94)';
     ctx.lineWidth = 3;
     ctx.strokeRect(COURT.x, COURT.y, COURT.width, COURT.height);
@@ -894,18 +962,55 @@ export function createRenderer(canvas) {
     ctx.beginPath();
     ctx.arc(centreX, centreY, 74, 0, Math.PI * 2);
     ctx.stroke();
+    ctx.fillStyle = 'rgba(255,250,238,0.94)';
+    ctx.beginPath();
+    ctx.arc(centreX, centreY, 4, 0, Math.PI * 2);
+    ctx.fill();
     for (const side of [-1, 1]) {
       const goalX = side < 0 ? COURT.x : COURT.x + COURT.width;
+      const inward = -side;
+      // The penalty box, the six-yard box and the D: the marked
+      // areas a soccer pitch is read by.
+      ctx.strokeRect(
+        side < 0 ? goalX : goalX - 150,
+        centreY - 150,
+        150,
+        300,
+      );
+      ctx.strokeRect(
+        side < 0 ? goalX : goalX - 62,
+        centreY - 84,
+        62,
+        168,
+      );
       ctx.beginPath();
-      ctx.arc(goalX, centreY, 118, side < 0 ? -Math.PI / 2 : Math.PI / 2, side < 0 ? Math.PI / 2 : Math.PI * 1.5);
+      ctx.arc(goalX + inward * 150, centreY, 62, side < 0 ? -Math.PI / 2.6 : Math.PI / 2 - 0.55, side < 0 ? Math.PI / 2.6 : Math.PI * 1.5 - 0.35);
       ctx.stroke();
       ctx.fillStyle = 'rgba(255,250,238,0.94)';
       ctx.beginPath();
-      ctx.arc(goalX - side * 168, centreY, 4, 0, Math.PI * 2);
+      ctx.arc(goalX + inward * 104, centreY, 4, 0, Math.PI * 2);
       ctx.fill();
-      ctx.beginPath();
-      ctx.arc(goalX - side * 64, centreY, 4, 0, Math.PI * 2);
-      ctx.fill();
+      // Corner arcs and flags.
+      for (const cornerY of [COURT.y, COURT.y + COURT.height]) {
+        ctx.beginPath();
+        ctx.arc(goalX, cornerY, 14, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#ffd94d';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(goalX, cornerY);
+        ctx.lineTo(goalX, cornerY + (cornerY === COURT.y ? -12 : 12));
+        ctx.stroke();
+        ctx.fillStyle = '#e8483f';
+        ctx.beginPath();
+        ctx.moveTo(goalX, cornerY + (cornerY === COURT.y ? -12 : 12));
+        ctx.lineTo(goalX + inward * 12, cornerY + (cornerY === COURT.y ? -8 : 8));
+        ctx.lineTo(goalX, cornerY + (cornerY === COURT.y ? -4 : 4));
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,250,238,0.94)';
+        ctx.lineWidth = 3;
+      }
     }
     drawGoal(COURT.x, -1);
     drawGoal(COURT.x + COURT.width, 1);
@@ -931,9 +1036,13 @@ export function createRenderer(canvas) {
       ctx.lineTo(x0 + GOAL.depth, y);
       ctx.stroke();
     }
-    ctx.fillStyle = 'rgba(255,217,77,0.4)';
-    ctx.fillRect(x0, centreY - GOAL.mouth / 2, GOAL.depth, 16);
-    ctx.fillRect(x0, centreY + GOAL.mouth / 2 - 16, GOAL.depth, 16);
+    // The top bins glow gold: the treble corners the one rule
+    // prices, visible from anywhere on the pitch.
+    ctx.fillStyle = 'rgba(255,217,77,0.55)';
+    ctx.fillRect(x0, centreY - GOAL.mouth / 2, GOAL.depth, 22);
+    ctx.fillRect(x0, centreY + GOAL.mouth / 2 - 22, GOAL.depth, 22);
+    text('x3', x0 + GOAL.depth / 2, centreY - GOAL.mouth / 2 + 11, 10, '#7a3b12', 'center', '900');
+    text('x3', x0 + GOAL.depth / 2, centreY + GOAL.mouth / 2 - 11, 10, '#7a3b12', 'center', '900');
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 5;
     ctx.beginPath();
@@ -1094,9 +1203,11 @@ export function createRenderer(canvas) {
     const speed = Math.hypot(player.vx, player.vy);
     const bob = speed > 12 ? Math.sin(player.runPhase) * 1.6 : 0;
     const sliding = player.slideT > 0.05;
-    const celebrating = state.phase === 'goal' && state.lastGoal && state.lastGoal.team === player.team;
-    const celeb = celebrating ? state.lastGoal.celebration.id : null;
-    const isScorer = celebrating && state.lastGoal.scorer === player;
+    const goalCelebrating = state.phase === 'goal' && state.lastGoal && state.lastGoal.team === player.team;
+    const fulltimeCelebrating = state.phase === 'fulltime' && state.winner === player.team;
+    const celebrating = goalCelebrating || fulltimeCelebrating;
+    const celeb = goalCelebrating ? state.lastGoal.celebration.id : fulltimeCelebrating ? 'arms-wide' : null;
+    const isScorer = goalCelebrating && state.lastGoal.scorer === player;
     const diving = isKeeper && state.ball.shot && state.ball.shot.team !== player.team && player.diveT > (player.diveDelay || 0);
     ctx.fillStyle = 'rgba(0,0,0,0.30)';
     ctx.beginPath();
@@ -1145,11 +1256,51 @@ export function createRenderer(canvas) {
     drawKitPattern(club, shirt, isKeeper);
     ctx.fillStyle = SKIN_TONES[player.skin % SKIN_TONES.length];
     ctx.beginPath();
-    ctx.arc(0, -6, 5.4, 0, Math.PI * 2);
+    ctx.arc(0, -7, 6.2, 0, Math.PI * 2);
     ctx.fill();
+    // Two eyes and a mouth: a face that reads at contact-sheet size.
+    ctx.fillStyle = '#241611';
+    ctx.beginPath();
+    ctx.arc(-2.1, -7.5, 0.9, 0, Math.PI * 2);
+    ctx.arc(2.1, -7.5, 0.9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#241611';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    if (celebrating) ctx.arc(0, -4.6, 1.8, 0.15 * Math.PI, 0.85 * Math.PI);
+    else ctx.arc(0, -3.4, 1.6, 1.15 * Math.PI, 1.85 * Math.PI);
+    ctx.stroke();
     drawHair(player);
-    text(String(player.number), 0, 5, 11, club.pattern === 'halves' && !isKeeper ? '#1c1410' : '#ffffff', 'center', '900');
+    text(String(player.number), 0, 6, 12, club.pattern === 'halves' && !isKeeper ? '#1c1410' : '#ffffff', 'center', '900');
     ctx.restore();
+    // Stamina bar under every player: legs are a resource the
+    // pressing game spends, and the bar proves it.
+    if (player.active) {
+      ctx.fillStyle = 'rgba(20,12,4,0.55)';
+      ctx.fillRect(player.x - 13, player.y + 19, 26, 3.5);
+      ctx.fillStyle = player.stamina > 45 ? '#57e389' : player.stamina > 22 ? '#ffd94d' : '#ff7a59';
+      ctx.fillRect(player.x - 13, player.y + 19, 26 * (player.stamina / 100), 3.5);
+    }
+    // Card pips: a booked player carries his yellow, a sent-off
+    // player his red, for the rest of the match.
+    if (player.sentOff) {
+      ctx.fillStyle = '#e8483f';
+      ctx.fillRect(player.x + 10, player.y - 26, 7, 10);
+    } else if (player.yellows > 0) {
+      ctx.fillStyle = '#ffd94d';
+      ctx.fillRect(player.x + 10, player.y - 26, 7, 10);
+    }
+    // The pressing-trap ring closes on a carrier caught by two.
+    if (state.ball.owner === player && state.pressTrap.team === player.team && state.pressTrap.t > 0) {
+      ctx.strokeStyle = '#ff7a59';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, PLAYER_RADIUS + 9, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      text('PRESS TRAP', player.x, player.y - 34, 9.5, '#ff7a59', 'center', '900');
+    }
     if (player.starId) {
       // The star wears a gold star above the shirt, always.
       ctx.fillStyle = GOLD;
@@ -1177,24 +1328,39 @@ export function createRenderer(canvas) {
       ctx.arc(player.x, player.y, PLAYER_RADIUS + 10, -Math.PI / 2, -Math.PI / 2 + (player.stamina / 100) * Math.PI * 2);
       ctx.stroke();
     }
-    if (state.ball.owner === player) {
+    if (state.ball.owner === player && state.phase === 'play') {
       const star = player.starId ? starById(player.starId) : null;
-      const label = star ? `${player.number} ${player.name} · ${star.title.toUpperCase()} ${player.ovr}` : `${player.number} ${player.name} · ${player.ovr}`;
+      const move = state.movePasses[player.team];
+      const moveText = move >= BUILDUP_PASSES ? ` · WORKED MOVE x2 (${move} PASSES)` : move > 0 ? ` · MOVE ${move}/${BUILDUP_PASSES}` : '';
+      const label = star ? `${player.number} ${player.name} · ${star.title.toUpperCase()} ${player.ovr}${moveText}` : `${player.number} ${player.name} · ${player.ovr}${moveText}`;
       ctx.font = '700 12px system-ui, sans-serif';
       const w = ctx.measureText(label).width + 14;
-      panel(player.x - w / 2, player.y - 46, w, 20, 7);
-      text(label, player.x, player.y - 35, 12, star ? GOLD : '#ffffff', 'center', '700');
+      panel(player.x - w / 2, player.y - 50, w, 20, 7);
+      text(label, player.x, player.y - 39, 12, move >= BUILDUP_PASSES ? '#57e389' : star ? GOLD : '#ffffff', 'center', '700');
     }
   }
 
   function drawBall(state) {
     const ball = state.ball;
-    const lift = ball.z * 16;
+    const lift = ball.z * 20;
+    // The trail: ghost balls along the flight path, bending
+    // with the curl, so a rising shot reads at speed.
+    const speed = Math.hypot(ball.vx, ball.vy);
+    if (speed > 180 && !ball.owner) {
+      for (let i = 1; i <= 5; i += 1) {
+        const back = i * 0.028;
+        const bend = ball.shot && ball.shot.curl > 0 ? ball.shot.curlSign * ball.shot.curl * 26 * back * back * 10 : 0;
+        ctx.fillStyle = `rgba(255,255,255,${0.30 - i * 0.045})`;
+        ctx.beginPath();
+        ctx.arc(ball.x - ball.vx * back, ball.y - ball.vy * back - lift * (1 - i * 0.12) + bend, 7 - i * 0.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
     ctx.fillStyle = 'rgba(0,0,0,0.32)';
     ctx.beginPath();
-    ctx.ellipse(ball.x + ball.z * 7, ball.y + 9, 8 - ball.z * 1.5, 3.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(ball.x + ball.z * 9, ball.y + 10, Math.max(3, 9 - ball.z * 2), 3.4, 0, 0, Math.PI * 2);
     ctx.fill();
-    const r = 8 + ball.z * 2.4;
+    const r = 9.5 + ball.z * 3;
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
     ctx.arc(ball.x, ball.y - lift, r, 0, Math.PI * 2);
@@ -1238,7 +1404,7 @@ export function createRenderer(canvas) {
     const league = view.league || null;
     const panelScreen = [SCREEN_CUPHUB, SCREEN_LEAGUEHUB, SCREEN_FULLTIME, SCREEN_TITLE].includes(screen);
     drawCourt(state);
-    drawStands(state, frame, !panelScreen);
+    drawStands(state, frame, !panelScreen || screen === SCREEN_FULLTIME);
     if (!panelScreen) drawGarland(frame);
     if (screen === SCREEN_SHOOTOUT) {
       drawShootout(state, world, view, frame);
@@ -1249,6 +1415,23 @@ export function createRenderer(canvas) {
       drawBall(state);
       drawShotLabel(state);
       drawWeather(state, frame);
+    } else if (screen === SCREEN_FULLTIME) {
+      // The winners celebrate on the pitch around the ledger
+      // panel, confetti in the air: the crowd reacting is part
+      // of the trophy shot, not hidden behind it.
+      const sorted = [...state.players].sort((a, b) => a.y - b.y);
+      for (const player of sorted) drawPlayer(state, player, frame);
+      drawBall(state);
+      for (let i = 0; i < 90; i += 1) {
+        ctx.fillStyle = LANTERN_COLOURS[i % LANTERN_COLOURS.length];
+        const cx = COURT.x + hash(i + 7000) * COURT.width;
+        const cy = COURT.y + ((hash(i + 7400) * COURT.height + frame * 2.2) % COURT.height);
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(frame * 0.05 + i);
+        ctx.fillRect(-3, -1.5, 6, 3);
+        ctx.restore();
+      }
     }
     drawScoreboard(state, world, view, screen);
     drawHookBanner(state);
@@ -1277,7 +1460,7 @@ export function createRenderer(canvas) {
       text('PAUSED', 640, 342, 26, '#ffffff', 'center', '900');
       text('P to resume', 640, 372, 14, '#f5d9a8', 'center', '600');
     }
-    if (screen === SCREEN_FULLTIME) drawFulltime(state, world, view);
+    if (screen === SCREEN_FULLTIME) drawFulltime(state, world, view, frame);
   }
 
   return { draw };

@@ -1,0 +1,262 @@
+PASS full-time reached phase=fulltime clock=129.4
+PASS goals registered scorers=7 score=5-2
+PASS score matches scorers score=5-2
+PASS style banked in millions scale style=2960000-1650000
+PASS every goal priced >= 100k priced=350000,775000,250000,695000,470000,1300000,770000
+PASS lanterns lit lanterns=9-4 surges=2-0
+PASS facts carry lanterns/weather facts lanterns=9 weather=clear posts=0 countersFaced=0
+  event MATCH_START
+  event PRESS_TURNOVER
+  event TACKLE_WON
+  event RETURN_PASS
+  event TACKLE_WON
+  event RETURN_PASS
+  event ONE_TWO
+  event FOUL
+  event SHOT team=1 power=0.68 zone=top bins curl=0.69 move=0
+  event FREE_KICK_SHOT
+  event BLOCK
+  event COUNTER_ON team=0 via=block
+  event RETURN_PASS
+  event TACKLE_WON
+  event PRESS_TURNOVER
+  event TACKLE_WON
+  event PRESS_TURNOVER
+  event TACKLE_WON
+  event PRESS_TURNOVER
+  event TACKLE_WON
+  event PRESS_TURNOVER
+  event TACKLE_WON
+  event FOUL
+  event PRESS_TURNOVER
+  event TACKLE_WON
+  event RETURN_PASS
+  event TACKLE_WON
+  event PRESS_TURNOVER
+  event TACKLE_WON
+  event RETURN_PASS
+  event TACKLE_WON
+  event TACKLE_WON
+  event PRESS_TURNOVER
+  event TACKLE_WON
+  event PRESS_TURNOVER
+  event TACKLE_WON
+  event FOUL
+  event TACKLE_WON
+  event PRESS_TURNOVER
+  event TACKLE_WON
+  event TACKLE_WON
+  event TACKLE_WON
+  event TACKLE_WON
+  event ONE_TWO
+  event TACKLE_WON
+  event TACKLE_WON
+  event RETURN_PASS
+  event ONE_TWO
+  event RETURN_PASS
+  event ONE_TWO
+  event ONE_TWO
+  event RETURN_PASS
+  event ONE_TWO
+  event RETURN_PASS
+  event SHOT team=1 power=0.57 zone=top bins curl=0.88 move=0
+  event GOAL team=1 scorer=F. Tanaka minute=8 label=top bins style=350000 score=0-1
+  event TACKLE_WON
+  event RETURN_PASS
+  event FOUL
+  event RETURN_PASS
+  event ONE_TWO
+  event RETURN_PASS
+  event PRESS_TURNOVER
+  event TACKLE_WON
+  event FOUL
+  event PRESS_TURNOVER
+  event TACKLE_WON
+  event TACKLE_WON
+  event RETURN_PASS
+  event TACKLE_WON
+  event TACKLE_WON
+  event RETURN_PASS
+  event TACKLE_WON
+  event PRESS_TURNOVER
+  event TACKLE_WON
+  event TACKLE_WON
+  event ONE_TWO
+  event SHOT team=0 power=0.71 zone=top bins curl=0.75 move=3
+  event GOAL team=0 scorer=A. Mensah minute=11 label=top bins style=775000 score=1-1
+  event RETURN_PASS
+  event ONE_TWO
+  event RETURN_PASS
+  event ONE_TWO
+  event ONE_TWO
+  event RETURN_PASS
+  event ONE_TWO
+  event SHOT team=1 power=0.76 zone=far post curl=0.53 move=5
+  event SAVE_PARRY
+  event CROSS team=1 via=corner
+  event TACKLE_WON
+  event ONE_TWO
+  event RETURN_PASS
+  event ONE_TWO
+  event ONE_TWO
+  event ONE_TWO
+  event TACKLE_WON
+  event TACKLE_WON
+  event PRESS_TURNOVER
+  event TACKLE_WON
+  event TACKLE_WON
+  event ONE_TWO
+  event SHOT team=0 power=0.90 zone=far post curl=0.75 move=0
+  event GOAL team=0 scorer=A. Mensah minute=15 label=far post style=250000 score=2-1
+  event ONE_TWO
+  event RETURN_PASS
+  event ONE_TWO
+  event ONE_TWO
+  event ONE_TWO
+  event SHOT team=1 power=0.57 zone=placed near post curl=0.05 move=5
+  event SAVE_SPILL
+  event PRESS_TURNOVER
+  event TACKLE_WON
+  event FOUL
+  event SHOT team=0 power=0.74 zone=top bins curl=0.71 move=0
+  event FREE_KICK_SHOT
+  event GOAL team=0 scorer=Y. Costa minute=16 label=top bins style=695000 score=3-1
+  event RETURN_PASS
+  event ONE_TWO
+  event ONE_TWO
+  event TACKLE_WON
+  event PRESS_TURNOVER
+  event TACKLE_WON
+  event TACKLE_WON
+  event TACKLE_WON
+  event TACKLE_WON
+  event PRESS_TURNOVER
+  event TACKLE_WON
+  event RETURN_PASS
+  event ONE_TWO
+  event RETURN_PASS
+  event ONE_TWO
+  event RETURN_PASS
+  event SHOT team=0 power=0.90 zone=placed far post curl=0.75 move=0
+  event SAVE
+  event FOUL
+  event SHOT team=0 power=0.76 zone=top bins curl=0.67 move=0
+  event FREE_KICK_SHOT
+  event GOAL team=0 scorer=A. Mensah minute=20 label=top bins style=470000 score=4-1
+  event TACKLE_WON
+  event HALFTIME
+  event TACKLE_WON
+  event TACKLE_WON
+  event ONE_TWO
+  event RETURN_PASS
+  event ONE_TWO
+  event SHOT team=1 power=0.78 zone=top bins curl=0.76 move=3
+  event GOAL team=1 scorer=F. Tanaka minute=21 label=first-time finish style=1300000 score=4-2
+  event PRESS_TURNOVER
+  event TACKLE_WON
+  event RETURN_PASS
+  event RETURN_PASS
+  event RETURN_PASS
+  event ONE_TWO
+  event TACKLE_WON
+  event RETURN_PASS
+  event TACKLE_WON
+  event RETURN_PASS
+  event ONE_TWO
+  event RETURN_PASS
+  event RETURN_PASS
+  event ONE_TWO
+  event TACKLE_WON
+  event FOUL
+  event SHOT team=1 power=0.75 zone=top bins curl=0.66 move=0
+  event FREE_KICK_SHOT
+  event BLOCK
+  event COUNTER_ON team=0 via=block
+  event PRESS_TURNOVER
+  event TACKLE_WON
+  event TACKLE_WON
+  event PRESS_TURNOVER
+  event TACKLE_WON
+  event TACKLE_WON
+  event PRESS_TURNOVER
+  event TACKLE_WON
+  event TACKLE_WON
+  event TACKLE_WON
+  event TACKLE_WON
+  event RETURN_PASS
+  event TACKLE_WON
+  event PRESS_TURNOVER
+  event TACKLE_WON
+  event FOUL
+  event ONE_TWO
+  event ONE_TWO
+  event ONE_TWO
+  event SHOT team=0 power=0.71 zone=far post curl=0.75 move=3
+  event BLOCK_CORNER
+  event TACKLE_WON
+  event FOUL
+  event SHOT team=0 power=0.64 zone=top bins curl=0.85 move=0
+  event FREE_KICK_SHOT
+  event GOAL team=0 scorer=A. Mensah minute=29 label=top bins style=770000 score=5-2
+  event FULLTIME score=5-2 reason=first-to-five style=2960000-1650000
+PASS deterministic rerun score=5-2 style=2960000
+PASS top-bin first-time one-two pays 650,000 total=650000
+PASS surge star rain top bin pays 1,385,000 total=1385000 parts=TOP BIN x3=300000 FIRST-TIME x2=300000 SURGE x2=600000 STAR THE BINSMITH +25%=75000 HARD WEATHER +10%=30000 WRONG WAY=30000 ONE-TWO=50000
+PASS placed finish pays 100,000 total=100000
+PASS cup finished champion=Lantern Row
+PASS cup results recorded (24 group + 7 knockout) results=31
+PASS player matches played played=6
+PASS medals earned medals=60 top-bin,far-post,style-500k,lantern-lighter,playmaker,playmaker-40,one-two-artist,through-king,star-turn,wall,wall-20,counter-proof,comeback,last-minute,equaliser-hero,curl-goal,curl-brace,free-kick-goal,press-trap,press-trap-3,crowd-peak,rebound-goal,clean-discipline,pass-60,pass-90,first-blood,first-time,near-post,brace,hat-trick,style-1m,surge-goal,one-two-season,through-season,fast-opener,breeze-winner,style-2m,surge-double,star-season,clean-sheet,rout,group-winner,quarter-finalist,weather-season,worked-move,seven-man-rout,style-5m-season,lantern-season,semi-finalist,rain-winner,top-bin-brace,finalist,snow-winner,five-star,style-10m-season,knockout-shutout,champions,full-run,golden-boot,style-kings
+PASS group tables complete played=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3
+PASS cup style in millions style=12430000
+PASS league finished champion=Lantern Row
+PASS league results 120 results=120
+PASS league tables complete played=15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15
+PASS shootout decided pens=1-3 taken=4-3 style=330000-970000
+PASS golden goal ends on first goal or stalemate score=1-0 reason=golden-goal winner=0
+PASS training judged at cap clock=120.0 score=450000 passed=false
+PASS downpour AI-vs-AI fair poss=47/53 score=4-3
+PASS title 100-160 chars chars=154
+PASS title >=5 numbers numbers=3,7,16,112,84,8,5
+PASS 16 clubs clubs=16
+PASS 112 named players players=112
+PASS 112 unique names unique=112
+PASS 16 stars stars=A. Mensah, Y. Tanaka, K. Boateng, L. Haddad, N. Diallo, S. Onyema, Z. Ahmed, F. Osei, M. Kovac, J. Alvarez, D. Kruger, E. Rossi, R. Mensah, H. Lindqvist, B. Osei, O. Bakker
+PASS 84 medals medals=84
+PASS 8 stadiums stadiums=Paper Crane Arena, Lantern Row Bowl, Marigold Ground, Riverlight Park, Tamarind Court, Festival Green, Copper Bell Dome, Parade Stadium
+PASS 8 weathers weathers=Clear Festival Night, Lantern Rain, Golden Hour Glow, River Breeze, Paper Snow, Starlight Clear, Marigold Mist, Festival Downpour
+PASS 5 modes modes=Lantern Cup, Street League, Lantern Shootout, Golden Goal, Training Yard
+PASS 6 training challenges challenges=Top-Bin Target, First-Time Clinic, Counter Sprint, Post Precision, Surge Builder, Style Million
+PASS 6 formations formations=2-3-1 Diamond, 3-2-1, 2-2-2, 1-3-2, 3-1-2, 2-1-3 Lantern
+PASS 6 shot zones, top bins x3 zones=6
+PASS 6-round cup rounds=GROUP MATCHDAY 1, GROUP MATCHDAY 2, GROUP MATCHDAY 3, QUARTER-FINAL, SEMI-FINAL, LANTERN CUP FINAL
+PASS 7-a-side, 2x90s, first to 5 squad=7
+PASS formations hold 7 spots spots=7,7,7,7,7,7
+PASS 3 difficulties, 4 celebrations celebrations=Knee slide, Arms-wide run, Team huddle, Lantern lift
+PASS worked move doubles style worked=400000 plain=200000
+PASS curl+header+cross+corner+crowd itemised parts=TOP BIN x3 | FIRST-TIME x2 | CURL | HEADER | CROSS | CORNER | CROWD SURGE +25% total=845000
+PASS v4 match seed 21 ends score=0-5 reason=first-to-five passes=40-50 corners=0 crosses=0
+PASS v4 match seed 22 ends score=5-3 reason=first-to-five passes=187-185 corners=0 crosses=3
+PASS v4 match seed 23 ends score=2-1 reason=full-time passes=201-198 corners=0 crosses=1
+PASS v4 match seed 24 ends score=2-5 reason=first-to-five passes=142-133 corners=0 crosses=0
+PASS v4 match seed 25 ends score=3-4 reason=full-time passes=201-180 corners=0 crosses=3
+PASS v4 match seed 26 ends score=2-3 reason=golden-goal passes=216-212 corners=0 crosses=3
+PASS v4 match seed 27 ends score=2-5 reason=first-to-five passes=117-126 corners=0 crosses=0
+PASS v4 match seed 28 ends score=1-4 reason=full-time passes=187-209 corners=2 crosses=3
+PASS v4 match seed 29 ends score=0-2 reason=full-time passes=188-192 corners=0 crosses=1
+PASS v4 match seed 30 ends score=4-2 reason=full-time passes=182-183 corners=0 crosses=5
+PASS v4 match seed 31 ends score=0-5 reason=first-to-five passes=171-191 corners=0 crosses=4
+PASS v4 match seed 32 ends score=1-3 reason=full-time passes=215-187 corners=1 crosses=2
+PASS v4 match seed 33 ends score=4-5 reason=first-to-five passes=155-160 corners=0 crosses=3
+PASS v4 match seed 34 ends score=5-4 reason=first-to-five passes=206-197 corners=1 crosses=3
+PASS v4 match seed 35 ends score=2-2 reason=golden-goal-expired passes=216-237 corners=1 crosses=2
+PASS v4 match seed 36 ends score=1-2 reason=golden-goal passes=207-206 corners=3 crosses=4
+PASS corners delivered in play corners=8
+PASS crosses swung in play crosses=37
+PASS headers attempted in play headers=4
+PASS worked-move goals scored worked=10
+PASS press trap wins balls pressTurnovers=359
+PASS cards shown in play cards=12
+PASS crowd reaches full voice peak=1.00
+PASS 7v7 passing volume meanPassesPerMatch=354.8
+PLAYTEST ALL PASS

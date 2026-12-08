@@ -170,6 +170,8 @@ export function createCup(random) {
       topBins: 0, firstTime: 0, counterGoals: 0, surgeGoals: 0, weatherGoals: 0,
       starGoals: 0, oneTwos: 0, throughBalls: 0, posts: 0, lanterns: 0, surges: 0,
       wins: 0, cleanSheets: 0, weathersScoredSet: new Set(),
+      workedMoveGoals: 0, curlGoals: 0, headerGoals: 0, cornerGoals: 0,
+      freeKickGoals: 0, corners: 0, crosses: 0, pressTurnovers: 0,
     },
   };
 
@@ -282,6 +284,14 @@ export function createCup(random) {
     s.posts += facts.posts;
     s.lanterns += facts.lanternsLit;
     s.surges += facts.surges;
+    s.workedMoveGoals += facts.workedMoveGoals || 0;
+    s.curlGoals += facts.curlGoals || 0;
+    s.headerGoals += facts.headerGoals || 0;
+    s.cornerGoals += facts.cornerGoals || 0;
+    s.freeKickGoals += facts.freeKickGoals || 0;
+    s.corners += facts.corners || 0;
+    s.crosses += facts.crosses || 0;
+    s.pressTurnovers += facts.pressTurnovers || 0;
     if (facts.won) s.wins += 1;
     if (facts.won && facts.conceded === 0) s.cleanSheets += 1;
     if (facts.goalsFor > 0) s.weathersScoredSet.add(facts.weatherId);

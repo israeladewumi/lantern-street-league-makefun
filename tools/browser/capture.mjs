@@ -3,10 +3,11 @@
 // Each scene waits for window.__shotReady (the page raises it after
 // the staged scene has painted twice), then captures the 1280x720
 // viewport. Every scene stages real play from the seed: the cover
-// catches the cup final late with a surge-armed top-bin shot
-// charging, the shootout catches a 3-3 fifth pen in the rain, the
-// hub shows four group tables, the bracket and the 60-medal wall
-// on final eve, and the trophy shot closes the final.
+// catches a curled top-bin shot in flight in the cup final with
+// the keeper diving, the goal scene catches the celebration and
+// the itemised style banner, the hub shows four group tables,
+// the bracket and the 84-medal wall on final eve, and the trophy
+// shot closes the final with the winners celebrating.
 
 import { chromium } from 'playwright-core';
 import { mkdirSync } from 'node:fs';
@@ -21,13 +22,14 @@ if (!outDir) {
 mkdirSync(outDir, { recursive: true });
 
 const scenes = [
-  ['1-cover-final.png', 'cover'],
-  ['2-shootout-rain.png', 'shootout'],
-  ['3-cup-hub.png', 'cuphub'],
-  ['4-trophy-final.png', 'finalfulltime'],
+  ['1-cover-final.jpg', 'cover'],
+  ['2-goal-final.jpg', 'goal'],
+  ['3-cup-hub.jpg', 'cuphub'],
+  ['4-trophy-final.jpg', 'finalfulltime'],
 ];
 
-const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-gpu', '--mute-audio'] });
+const executablePath = process.env.CHROMIUM_PATH || '/opt/meta-chromium/chrome';
+const browser = await chromium.launch({ executablePath, args: ['--no-sandbox', '--disable-gpu', '--mute-audio'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 page.on('pageerror', (err) => console.error(`pageerror: ${err.message}`));
 page.on('console', (msg) => {
@@ -58,7 +60,7 @@ for (const [file, scene] of scenes) {
       shootout: so ? `pens ${so.state.scored.join('-')} taken ${so.state.taken.join('-')} turn ${so.state.turn} phase ${so.state.phase} style ${so.state.style.join('-')}` : null,
     };
   });
-  await page.screenshot({ path: join(outDir, file), type: 'png' });
+  await page.screenshot({ path: join(outDir, file), type: 'jpeg', quality: 85 });
   console.log(`captured ${file} in ${Date.now() - started}ms ${JSON.stringify(state)}`);
 }
 
