@@ -1,8 +1,8 @@
 # LANTERN STREET LEAGUE
 
 [![make.fun bounty](https://make.fun/badge/best-soccer-game-20261207-1600.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
-[![rank](https://make.fun/badge/best-soccer-game-20261207-1600/israeladewumi/top-bins-futsal-makefun/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600/leaderboard)
-[![reward](https://make.fun/badge/best-soccer-game-20261207-1600/israeladewumi/top-bins-futsal-makefun/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
+[![rank](https://make.fun/badge/best-soccer-game-20261207-1600/israeladewumi/lantern-street-league-makefun/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600/leaderboard)
+[![reward](https://make.fun/badge/best-soccer-game-20261207-1600/israeladewumi/lantern-street-league-makefun/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
 
 Entered in the make.fun [best soccer game bounty](https://make.fun/bounty/best-soccer-game-20261207-1600).
 
