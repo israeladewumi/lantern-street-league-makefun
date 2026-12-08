@@ -1,0 +1,83 @@
+PASS full-time reached phase=fulltime clock=68.2
+PASS clock ended the match clock=68.2 reason=first-to-five
+PASS goals registered scorers=7 score=5-2
+PASS score matches scorers score=5-2 scorers=7
+PASS shots were taken shots=8+4
+PASS possession tracked possession=54/46
+  event MATCH_START
+  event FOUL
+  event FOUL
+  event FOUL
+  event TACKLE_WON
+  event TACKLE_WON
+  event TACKLE_WON
+  event FOUL
+  event SHOT team=1 power=0.78 zone=top bins
+  event POST
+  event TACKLE_WON
+  event RETURN_PASS
+  event RETURN_PASS
+  event RETURN_PASS
+  event SHOT team=1 power=0.65 zone=near post
+  event GOAL team=1 scorer=L. Haddad minute=3 label=near post score=0-1
+  event TACKLE_WON
+  event TACKLE_WON
+  event SHOT team=0 power=0.71 zone=top bins
+  event GOAL team=0 scorer=A. Mensah minute=4 label=top bins score=1-1
+  event TACKLE_WON
+  event TACKLE_WON
+  event SHOT team=1 power=0.82 zone=far post
+  event BLOCK
+  event SHOT team=0 power=0.71 zone=near post
+  event GOAL team=0 scorer=R. Mensah minute=6 label=near post score=2-1
+  event TACKLE_WON
+  event TACKLE_WON
+  event FOUL
+  event TACKLE_WON
+  event TACKLE_WON
+  event TACKLE_WON
+  event SHOT team=0 power=0.71 zone=placed near post
+  event SAVE_CLOSE
+  event SHOT team=0 power=0.96 zone=near post
+  event OVER_BAR
+  event TACKLE_WON
+  event FOUL
+  event SHOT team=0 power=0.71 zone=top bins
+  event GOAL team=0 scorer=A. Mensah minute=11 label=top bins score=3-1
+  event TACKLE_WON
+  event TACKLE_WON
+  event TACKLE_WON
+  event SHOT team=0 power=0.71 zone=near post
+  event GOAL team=0 scorer=J. Alvarez minute=12 label=near post score=4-1
+  event TACKLE_WON
+  event FOUL
+  event TACKLE_WON
+  event SHOT team=1 power=0.84 zone=top bins
+  event GOAL team=1 scorer=D. Silva minute=14 label=top bins score=4-2
+  event TACKLE_WON
+  event TACKLE_WON
+  event SHOT team=0 power=0.71 zone=placed far post
+  event SAVE_CLOSE
+  event SHOT team=0 power=0.71 zone=near post
+  event GOAL team=0 scorer=A. Mensah minute=16 label=near post score=5-2
+  event FULLTIME score=5-2 reason=first-to-five
+PASS deterministic rerun score=5-2
+PASS amateur match ends score=5-4 reason=first-to-five
+PASS amateur goals scored scorers=9
+  goal 3' A. Mensah - top bins
+  goal 5' R. Mensah - far post
+  goal 6' D. Silva - top bins
+  goal 12' S. Wright - top bins
+  goal 13' A. Mensah - top bins
+  goal 18' J. Alvarez - placed near post
+  goal 23' S. Wright - near post
+  goal 24' L. Haddad - far post
+  goal 25' A. Mensah - far post
+PASS 5-a-side SQUAD_SIZE=5
+PASS 2 halves of 90s HALVES=2 HALF_SECONDS=90
+PASS 6 shot zones zones=6
+PASS 3 formations formations=1-2-1 Diamond, 2-2, 3-1
+PASS 3 difficulty tiers tiers=Amateur, Pro, Legend
+PASS 3 celebrations celebrations=Knee slide, Arms-wide run, Team huddle
+PASS first to 5 WIN_GOALS=5
+PLAYTEST ALL PASS
