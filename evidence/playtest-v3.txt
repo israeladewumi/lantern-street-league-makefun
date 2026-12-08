@@ -1,0 +1,203 @@
+PASS full-time reached phase=fulltime clock=180.0
+PASS goals registered scorers=7 score=3-4
+PASS score matches scorers score=3-4
+PASS style banked in millions scale style=1100000-1000000
+PASS every goal priced >= 100k priced=300000,300000,200000,200000,200000,600000,300000
+PASS lanterns lit lanterns=5-6 surges=1-1
+PASS facts carry lanterns/weather facts lanterns=5 weather=clear posts=0 countersFaced=0
+  event MATCH_START
+  event TACKLE_WON
+  event FOUL
+  event SHOT team=1 power=0.76 zone=top bins
+  event GOAL team=1 scorer=G. Marino minute=1 label=top bins style=300000 score=0-1
+  event TACKLE_WON
+  event TACKLE_WON
+  event TACKLE_WON
+  event TACKLE_WON
+  event FOUL
+  event SHOT team=0 power=0.71 zone=top bins
+  event GOAL team=0 scorer=Y. Costa minute=3 label=top bins style=300000 score=1-1
+  event TACKLE_WON
+  event TACKLE_WON
+  event RETURN_PASS
+  event TACKLE_WON
+  event TACKLE_WON
+  event SHOT team=1 power=0.62 zone=near post
+  event SAVE_CLOSE
+  event TACKLE_WON
+  event TACKLE_WON
+  event FOUL
+  event TACKLE_WON
+  event TACKLE_WON
+  event TACKLE_WON
+  event FOUL
+  event TACKLE_WON
+  event TACKLE_WON
+  event FOUL
+  event SHOT team=0 power=0.71 zone=far post
+  event SAVE
+  event FOUL
+  event FOUL
+  event TACKLE_WON
+  event TACKLE_WON
+  event TACKLE_WON
+  event SHOT team=0 power=0.71 zone=far post
+  event GOAL team=0 scorer=A. Mensah minute=9 label=far post style=200000 score=2-1
+  event FOUL
+  event TACKLE_WON
+  event TACKLE_WON
+  event TACKLE_WON
+  event FOUL
+  event SHOT team=1 power=0.86 zone=near post
+  event BLOCK
+  event TACKLE_WON
+  event RETURN_PASS
+  event FOUL
+  event SHOT team=1 power=0.60 zone=top bins
+  event SAVE_CLOSE
+  event COUNTER_ON team=0 via=save
+  event TACKLE_WON
+  event TACKLE_WON
+  event TACKLE_WON
+  event TACKLE_WON
+  event FOUL
+  event FOUL
+  event FOUL
+  event TACKLE_WON
+  event TACKLE_WON
+  event SHOT team=1 power=0.86 zone=top bins
+  event BLOCK
+  event COUNTER_ON team=0 via=block
+  event TACKLE_WON
+  event TACKLE_WON
+  event SHOT team=0 power=0.71 zone=placed near post
+  event SAVE_CLOSE
+  event FOUL
+  event TACKLE_WON
+  event FOUL
+  event TACKLE_WON
+  event TACKLE_WON
+  event SHOT team=1 power=0.60 zone=far post
+  event GOAL team=1 scorer=G. Marino minute=17 label=far post style=200000 score=2-2
+  event TACKLE_WON
+  event RETURN_PASS
+  event RETURN_PASS
+  event SHOT team=1 power=0.79 zone=placed near post
+  event GOAL team=1 scorer=O. Okafor minute=18 label=placed near post style=200000 score=2-3
+  event TACKLE_WON
+  event TACKLE_WON
+  event TACKLE_WON
+  event RETURN_PASS
+  event ONE_TWO
+  event RETURN_PASS
+  event TACKLE_WON
+  event RETURN_PASS
+  event SHOT team=1 power=0.70 zone=placed far post
+  event SAVE_CLOSE
+  event TACKLE_WON
+  event TACKLE_WON
+  event HALFTIME
+  event FOUL
+  event SHOT team=1 power=0.78 zone=placed far post
+  event BLOCK
+  event SHOT team=0 power=0.71 zone=top bins
+  event GOAL team=0 scorer=Y. Costa minute=22 label=top bins style=600000 score=3-3
+  event TACKLE_WON
+  event TACKLE_WON
+  event SHOT team=1 power=0.72 zone=near post
+  event BLOCK
+  event TACKLE_WON
+  event RETURN_PASS
+  event RETURN_PASS
+  event TACKLE_WON
+  event TACKLE_WON
+  event SHOT team=0 power=0.71 zone=near post
+  event SAVE_CLOSE
+  event FOUL
+  event TACKLE_WON
+  event FOUL
+  event FOUL
+  event FOUL
+  event TACKLE_WON
+  event TACKLE_WON
+  event TACKLE_WON
+  event SHOT team=0 power=0.71 zone=near post
+  event SAVE
+  event TACKLE_WON
+  event TACKLE_WON
+  event RETURN_PASS
+  event TACKLE_WON
+  event SHOT team=1 power=0.70 zone=top bins
+  event SAVE_CLOSE
+  event COUNTER_ON team=0 via=save
+  event FOUL
+  event TACKLE_WON
+  event TACKLE_WON
+  event TACKLE_WON
+  event FOUL
+  event FOUL
+  event TACKLE_WON
+  event RETURN_PASS
+  event TACKLE_WON
+  event FOUL
+  event FOUL
+  event FOUL
+  event TACKLE_WON
+  event FOUL
+  event SHOT team=1 power=0.80 zone=placed near post
+  event BLOCK
+  event TACKLE_WON
+  event TACKLE_WON
+  event SHOT team=0 power=0.71 zone=placed near post
+  event SAVE_CLOSE
+  event TACKLE_WON
+  event FOUL
+  event SHOT team=1 power=0.82 zone=top bins
+  event SAVE_CLOSE
+  event COUNTER_ON team=0 via=save
+  event TACKLE_WON
+  event RETURN_PASS
+  event TACKLE_WON
+  event FOUL
+  event SHOT team=1 power=0.65 zone=top bins
+  event GOAL team=1 scorer=Y. Tanaka minute=39 label=top bins style=300000 score=3-4
+  event FOUL
+  event TACKLE_WON
+  event TACKLE_WON
+  event TACKLE_WON
+  event TACKLE_WON
+  event FULLTIME score=3-4 reason=full-time style=1100000-1000000
+PASS deterministic rerun score=3-4 style=1100000
+PASS top-bin first-time one-two pays 650,000 total=650000
+PASS surge star rain top bin pays 1,385,000 total=1385000 parts=TOP BIN x3=300000 FIRST-TIME x2=300000 SURGE x2=600000 STAR THE BINSMITH +25%=75000 HARD WEATHER +10%=30000 WRONG WAY=30000 ONE-TWO=50000
+PASS placed finish pays 100,000 total=100000
+PASS cup finished champion=Paper Crane FC
+PASS cup results recorded (24 group + 7 knockout) results=31
+PASS player matches played played=4
+PASS medals earned medals=31 first-blood,top-bin,top-bin-brace,first-time,far-post,near-post,brace,hat-trick,five-star,style-500k,style-1m,style-2m,surge-goal,surge-double,lantern-lighter,playmaker,playmaker-40,through-king,through-season,star-turn,clean-sheet,wall,wall-20,rout,breeze-winner,lantern-season,last-minute,fast-opener,group-winner,quarter-finalist,weather-season
+PASS group tables complete played=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3
+PASS cup style in millions style=4035000
+PASS league finished champion=Lantern Row
+PASS league results 120 results=120
+PASS league tables complete played=15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15
+PASS shootout decided pens=1-3 taken=4-3 style=330000-970000
+PASS golden goal ends on first goal or stalemate score=1-0 reason=golden-goal winner=0
+PASS training judged at cap clock=120.0 score=575000 passed=false
+PASS downpour AI-vs-AI fair poss=49/51 score=1-2
+PASS title 100-160 chars chars=150
+PASS title >=5 numbers numbers=3,16,112,60,8,5,6
+PASS 16 clubs clubs=16
+PASS 112 named players players=112
+PASS 112 unique names unique=112
+PASS 16 stars stars=A. Mensah, Y. Tanaka, K. Boateng, L. Haddad, N. Diallo, S. Onyema, Z. Ahmed, F. Osei, M. Kovac, J. Alvarez, D. Kruger, E. Rossi, R. Mensah, H. Lindqvist, B. Osei, O. Bakker
+PASS 60 medals medals=60
+PASS 8 stadiums stadiums=Paper Crane Arena, Lantern Row Bowl, Marigold Ground, Riverlight Park, Tamarind Court, Festival Green, Copper Bell Dome, Parade Stadium
+PASS 8 weathers weathers=Clear Festival Night, Lantern Rain, Golden Hour Glow, River Breeze, Paper Snow, Starlight Clear, Marigold Mist, Festival Downpour
+PASS 5 modes modes=Lantern Cup, Street League, Lantern Shootout, Golden Goal, Training Yard
+PASS 6 training challenges challenges=Top-Bin Target, First-Time Clinic, Counter Sprint, Post Precision, Surge Builder, Style Million
+PASS 6 formations formations=1-2-1 Diamond, 2-2, 3-1, 1-1-2, 2-1-1, 2-1-2 Lantern
+PASS 6 shot zones, top bins x3 zones=6
+PASS 6-round cup rounds=GROUP MATCHDAY 1, GROUP MATCHDAY 2, GROUP MATCHDAY 3, QUARTER-FINAL, SEMI-FINAL, LANTERN CUP FINAL
+PASS 5-a-side, 2x90s, first to 5 squad=5
+PASS 3 difficulties, 4 celebrations celebrations=Knee slide, Arms-wide run, Team huddle, Lantern lift
+PLAYTEST ALL PASS

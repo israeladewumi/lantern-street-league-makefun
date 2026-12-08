@@ -20,6 +20,7 @@ import { MODES } from './modes.js';
 import { STADIUMS, stadiumById } from './stadiums.js';
 import { STARS, starById } from './stars.js';
 import { breakdownLine, formatStyle, previewGoal } from './style.js';
+import { currentTaker } from './shootout.js';
 import { CHALLENGES, judgeChallenge } from './training.js';
 import { WEATHERS } from './weather.js';
 
@@ -31,7 +32,7 @@ export const SCREEN_CUPHUB = 'cuphub';
 export const SCREEN_LEAGUEHUB = 'leaguehub';
 export const SCREEN_SHOOTOUT = 'shootout';
 
-const PANEL = 'rgba(43,26,14,0.92)';
+const PANEL = '#2b1a0e';
 const PANEL_EDGE = 'rgba(255,217,77,0.45)';
 const GOLD = '#ffd94d';
 const CREAM = '#fff6e0';
@@ -142,11 +143,19 @@ export function createRenderer(canvas) {
     text(`${state.matchLabel} · ${stadium.name} · ${state.weather.name}`, 640, 77, 10.5, '#f5d9a8', 'center', '800');
     const s0 = state.stats[0];
     const s1 = state.stats[1];
-    text(`Shots ${s0.shots} (${s0.onTarget} on) · Saves ${s0.saves}`, 316, 27, 12.5, '#ffe9c4', 'left', '600');
-    text(`Poss ${world.possessionPercent(0)}% · Pass ${s0.passes} · Posts ${s0.posts}`, 316, 47, 12.5, '#ffe9c4', 'left', '600');
-    text(state.mode === 'golden' ? 'First goal wins · style decides 0-0' : `First to ${WIN_GOALS} or lead at FT`, 316, 67, 11, '#cbb28a', 'left', '500');
-    text(`Shots ${s1.shots} (${s1.onTarget} on) · Saves ${s1.saves}`, 964, 27, 12.5, '#ffe9c4', 'right', '600');
-    text(`Poss ${world.possessionPercent(1)}% · Pass ${s1.passes} · Posts ${s1.posts}`, 964, 47, 12.5, '#ffe9c4', 'right', '600');
+    if (shootout) {
+      text(`Pens scored ${shootout.scored[0]} of ${shootout.taken[0]}`, 316, 27, 12.5, '#ffe9c4', 'left', '600');
+      text(`Top-bin pens pay x3 style`, 316, 47, 12.5, '#ffe9c4', 'left', '600');
+      text('Best of 5 · sudden death if level', 316, 67, 11, '#cbb28a', 'left', '500');
+      text(`Pens scored ${shootout.scored[1]} of ${shootout.taken[1]}`, 964, 27, 12.5, '#ffe9c4', 'right', '600');
+      text(`Keeper reads the corners`, 964, 47, 12.5, '#ffe9c4', 'right', '600');
+    } else {
+      text(`Shots ${s0.shots} (${s0.onTarget} on) · Saves ${s0.saves}`, 316, 27, 12.5, '#ffe9c4', 'left', '600');
+      text(`Poss ${world.possessionPercent(0)}% · Pass ${s0.passes} · Posts ${s0.posts}`, 316, 47, 12.5, '#ffe9c4', 'left', '600');
+      text(state.mode === 'golden' ? 'First goal wins · style decides 0-0' : state.golden ? 'Golden goal: next goal wins' : `First to ${WIN_GOALS} or lead at FT`, 316, 67, 11, '#cbb28a', 'left', '500');
+      text(`Shots ${s1.shots} (${s1.onTarget} on) · Saves ${s1.saves}`, 964, 27, 12.5, '#ffe9c4', 'right', '600');
+      text(`Poss ${world.possessionPercent(1)}% · Pass ${s1.passes} · Posts ${s1.posts}`, 964, 47, 12.5, '#ffe9c4', 'right', '600');
+    }
     const season = view.cup || view.league;
     if (season) text(`MEDALS ${medalCount(season.medals)}/${MEDALS.length}`, 964, 67, 12, GOLD, 'right', '800');
     else if (view.sessionMedals) text(`MEDALS ${medalCount(view.sessionMedals)}/${MEDALS.length}`, 964, 67, 12, GOLD, 'right', '800');
@@ -202,7 +211,7 @@ export function createRenderer(canvas) {
     const surge = state.lanterns[0] >= LANTERNS_TO_SURGE;
     const preview = previewGoal(zone, state.charge.firstTime, surge);
     const mx = clamp(shooter.x - 130, COURT.x + 8, COURT.x + COURT.width - 268);
-    const my = clamp(shooter.y + 32, COURT.y + 8, COURT.y + COURT.height - 92);
+    const my = clamp(shooter.y + 46, COURT.y + 8, COURT.y + COURT.height - 92);
     panel(mx - 8, my - 10, 276, 82, 9);
     ctx.fillStyle = '#3a2a18';
     ctx.fillRect(mx, my, 260, 11);
@@ -224,7 +233,7 @@ export function createRenderer(canvas) {
     const zone = state.charge.zone;
     const zoneY = centreY + zone.across * GOAL.mouth;
     const label = `${zone.label.toUpperCase()} x${zone.styleMult}`;
-    const labelY = zoneY + (zone.across > 0 ? 36 : -36);
+    const labelY = zoneY - 58;
     ctx.font = '800 14px system-ui, sans-serif';
     const boxW = ctx.measureText(label).width + 20;
     const boxX = goalX > CANVAS.width / 2 ? goalX - 54 - boxW : goalX + 54;
@@ -276,7 +285,7 @@ export function createRenderer(canvas) {
   }
 
   function drawTicker(state) {
-    ctx.fillStyle = 'rgba(43,26,14,0.96)';
+    ctx.fillStyle = '#2b1a0e';
     ctx.fillRect(0, 688, CANVAS.width, 32);
     text(state.ticker.text, 640, 704, 14.5, '#ffffff', 'center', '600');
     const barX = 470;
@@ -531,7 +540,7 @@ export function createRenderer(canvas) {
     text(state.matchLabel, 640, 146, 13, GOLD, 'center', '900');
     text(headline, 640, 172, 27, GOLD, 'center', '900');
     if (isFinal && (state.winner === 0 || tiebreakChampion === 0)) {
-      drawTrophy(640, 214, 1.15);
+      drawTrophy(640, 206, 0.85);
       for (let i = 0; i < 7; i += 1) drawLantern(430 + i * 70, 196, 10, LANTERN_COLOURS[i % LANTERN_COLOURS.length], true, i);
     }
     text(`${clubs[0].short} ${state.score[0]} - ${state.score[1]} ${clubs[1].short}`, 640, isFinal ? 252 : 208, 36, '#ffffff', 'center', '900');
@@ -578,11 +587,12 @@ export function createRenderer(canvas) {
     if (cup && isFinal) {
       const s = cup.season;
       text(`Cup run: ${formatStyle(cup.playerStyleTotal)} style · ${s.topBins} top bins · ${s.lanterns} lanterns · ${s.surges} surges · medals ${medalCount(cup.medals)}/${MEDALS.length}`, 640, 588, 12, '#ffe9c4', 'center', '700');
-      text(`Bracket: ${cup.quarters.map((q, i) => `QF${i + 1} ${knockoutLabel(q, '-')}`).join(' · ')}`, 640, 608, 10.5, '#cbb28a', 'center', '500');
+      text(`Bracket: ${cup.quarters.map((q, i) => `QF${i + 1} ${knockoutLabel(q, '-')}`).join(' · ')}`, 640, 606, 10.5, '#cbb28a', 'center', '500');
+      text(`Semis: ${cup.semis.map((q, i) => `SF${i + 1} ${knockoutLabel(q, '-')}`).join(' · ')} · 16 clubs · 112 players · 60 medals`, 640, 622, 10.5, '#cbb28a', 'center', '500');
     } else if (season && season.lastConsequence) {
       text(season.lastConsequence, 640, 590, 12.5, '#ffffff', 'center', '700');
     }
-    text(season ? 'Press Enter to continue' : 'Press Enter for a rematch', 640, 628, 13, GOLD, 'center', '700');
+    text(season ? 'Press Enter to continue' : 'Press Enter for a rematch', 640, 640, 13, GOLD, 'center', '700');
   }
 
   function drawShootout(state, world, view, frame) {
@@ -638,36 +648,36 @@ export function createRenderer(canvas) {
       diving = true;
     }
     ctx.save();
-    ctx.translate(goalX - 26, keeperY);
+    ctx.translate(goalX - 38, keeperY);
     if (diving) ctx.rotate(s.lastPen.dive < 0.5 ? -0.7 : 0.7);
     ctx.fillStyle = keeperClub.keeperShirt;
     ctx.beginPath();
-    ctx.arc(0, 0, 17, 0, Math.PI * 2);
+    ctx.arc(0, 0, 22, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = SKIN_TONES[2];
     ctx.beginPath();
-    ctx.arc(0, -8, 6.5, 0, Math.PI * 2);
+    ctx.arc(0, -10, 8, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = keeperClub.keeperShirt;
-    ctx.lineWidth = 6;
+    ctx.lineWidth = 7;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(-10, -2); ctx.lineTo(diving ? -26 : -16, diving ? -16 : 6);
-    ctx.moveTo(10, -2); ctx.lineTo(diving ? 26 : 16, diving ? -16 : 6);
+    ctx.moveTo(-12, -2); ctx.lineTo(diving ? -32 : -20, diving ? -20 : 8);
+    ctx.moveTo(12, -2); ctx.lineTo(diving ? 32 : 20, diving ? -20 : 8);
     ctx.stroke();
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(diving ? -26 : -16, diving ? -16 : 6, 4, 0, Math.PI * 2);
-    ctx.arc(diving ? 26 : 16, diving ? -16 : 6, 4, 0, Math.PI * 2);
+    ctx.arc(diving ? -32 : -20, diving ? -20 : 8, 5, 0, Math.PI * 2);
+    ctx.arc(diving ? 32 : 20, diving ? -20 : 8, 5, 0, Math.PI * 2);
     ctx.fill();
-    text('1', 0, 6, 13, '#ffffff', 'center', '900');
+    text('1', 0, 8, 16, '#ffffff', 'center', '900');
     ctx.restore();
-    text(`${keeperClub.short} KEEPER`, goalX - 26, goalTop - 16, 11, '#ffe9c4', 'center', '800');
-    // Taker at the spot.
+    text(`${keeperClub.short} KEEPER`, goalX - 38, goalTop - 16, 11, '#ffe9c4', 'center', '800');
+    // Taker at the spot: the star takes the fifth.
     const takerClub = clubs[s.turn];
-    const taker = takerClub.players[s.takerSlot[s.turn] % 7];
+    const taker = currentTaker(s, s.turn);
     ctx.save();
-    ctx.translate(spotX - 46, spotY + 6);
+    ctx.translate(spotX - 32, spotY + 6);
     ctx.fillStyle = takerClub.shirt;
     ctx.beginPath();
     ctx.arc(0, 0, 16, 0, Math.PI * 2);
@@ -773,7 +783,7 @@ export function createRenderer(canvas) {
     ctx.fillRect(0, 0, CANVAS.width, CANVAS.height);
     // Paper grain over the sky.
     ctx.fillStyle = 'rgba(120,85,40,0.10)';
-    for (let i = 0; i < 220; i += 1) {
+    for (let i = 0; i < 70; i += 1) {
       ctx.fillRect(hash(i) * CANVAS.width, hash(i + 400) * 130, 2, 2);
     }
     if (state.weather.id === 'starlight') {
@@ -809,7 +819,7 @@ export function createRenderer(canvas) {
     }
   }
 
-  function drawStands(state, frame) {
+  function drawStands(state, frame, crowd = true) {
     const stadium = stadiumById(state.stadiumId);
     ctx.fillStyle = 'rgba(70,45,20,0.92)';
     ctx.fillRect(0, 124, COURT.x - 6, COURT.height + 30);
@@ -818,7 +828,7 @@ export function createRenderer(canvas) {
     const clubs = [clubOf(state, 0), clubOf(state, 1)];
     for (const side of [0, 1]) {
       const baseX = side === 0 ? 8 : COURT.x + COURT.width + 14;
-      for (let row = 0; row < 15; row += 1) {
+      for (let row = 0; crowd && row < 15; row += 1) {
         for (let col = 0; col < 4; col += 1) {
           const i = side * 200 + row * 4 + col;
           const x = baseX + col * 19 + (row % 2) * 7;
@@ -842,8 +852,8 @@ export function createRenderer(canvas) {
       ctx.fillStyle = clubs[side].shirt;
       ctx.fillRect(flagX, 130, 64, 30);
       ctx.fillStyle = clubs[side].trim;
-      ctx.fillRect(flagX, 142, 64, 6);
-      text(clubs[side].short, flagX + 32, 145, 16, '#ffffff', 'center', '900');
+      ctx.fillRect(flagX, 153, 64, 5);
+      text(clubs[side].short, flagX + 32, 141, 16, '#ffffff', 'center', '900');
     }
     // The home banner hangs over the far touchline.
     ctx.fillStyle = 'rgba(255,246,224,0.92)';
@@ -859,7 +869,7 @@ export function createRenderer(canvas) {
       ctx.fillRect(COURT.x + i * bandW, COURT.y, bandW, COURT.height);
     }
     // Festival confetti flecks pressed into the turf.
-    for (let i = 0; i < 260; i += 1) {
+    for (let i = 0; i < 110; i += 1) {
       ctx.fillStyle = LANTERN_COLOURS[i % LANTERN_COLOURS.length] + '55';
       ctx.fillRect(COURT.x + hash(i + 2000) * COURT.width, COURT.y + hash(i + 2400) * COURT.height, 3, 2);
     }
@@ -938,7 +948,7 @@ export function createRenderer(canvas) {
   function drawWeather(state, frame) {
     const id = state.weather.id;
     if (id === 'rain' || id === 'downpour') {
-      const drops = id === 'rain' ? 130 : 230;
+      const drops = id === 'rain' ? 80 : 130;
       ctx.strokeStyle = 'rgba(210,230,255,0.55)';
       ctx.lineWidth = 1.4;
       ctx.beginPath();
@@ -950,7 +960,7 @@ export function createRenderer(canvas) {
       }
       ctx.stroke();
       ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-      for (let i = 0; i < 26; i += 1) {
+      for (let i = 0; i < 12; i += 1) {
         const x = COURT.x + hash(i + 3800) * COURT.width;
         const y = COURT.y + hash(i + 4100) * COURT.height;
         ctx.beginPath();
@@ -959,7 +969,7 @@ export function createRenderer(canvas) {
       }
       if (id === 'downpour') {
         ctx.fillStyle = 'rgba(180,210,235,0.20)';
-        for (let i = 0; i < 10; i += 1) {
+        for (let i = 0; i < 6; i += 1) {
           ctx.beginPath();
           ctx.ellipse(COURT.x + hash(i + 4400) * COURT.width, COURT.y + hash(i + 4700) * COURT.height, 42, 9, 0, 0, Math.PI * 2);
           ctx.fill();
@@ -967,7 +977,7 @@ export function createRenderer(canvas) {
       }
     } else if (id === 'snow') {
       ctx.fillStyle = 'rgba(255,255,255,0.85)';
-      for (let i = 0; i < 170; i += 1) {
+      for (let i = 0; i < 110; i += 1) {
         const x = COURT.x + ((hash(i + 5000) * COURT.width + Math.sin(frame * 0.08 + i) * 9) % COURT.width);
         const y = COURT.y + ((hash(i + 5400) * COURT.height + frame * 3) % COURT.height);
         ctx.beginPath();
@@ -1201,14 +1211,34 @@ export function createRenderer(canvas) {
     }
   }
 
+  // A garland of lit lanterns hung under the hook banner, over
+  // the top touchline: the festival frame every shot shares.
+  function drawGarland(frame) {
+    ctx.strokeStyle = 'rgba(60,35,10,0.5)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (let x = COURT.x; x <= COURT.x + COURT.width; x += 36) {
+      const sag = Math.sin(((x - COURT.x) / COURT.width) * Math.PI * 4) * 5;
+      if (x === COURT.x) ctx.moveTo(x, 152 + sag);
+      else ctx.lineTo(x, 152 + sag);
+    }
+    ctx.stroke();
+    for (let i = 0; i < 19; i += 1) {
+      const x = COURT.x + 28 + i * 58;
+      const sag = Math.sin(((x - COURT.x) / COURT.width) * Math.PI * 4) * 5;
+      drawLantern(x, 160 + sag, 6.5, LANTERN_COLOURS[i % LANTERN_COLOURS.length], true, frame * 0.04 + i * 1.4);
+    }
+  }
+
   function draw(state, screen, world, frame, view = {}) {
     const cup = view.cup || null;
     const league = view.league || null;
+    const panelScreen = [SCREEN_CUPHUB, SCREEN_LEAGUEHUB, SCREEN_FULLTIME, SCREEN_TITLE].includes(screen);
     drawCourt(state);
-    drawStands(state, frame);
+    drawStands(state, frame, !panelScreen);
     if (screen === SCREEN_SHOOTOUT) {
       drawShootout(state, world, view, frame);
-    } else {
+    } else if (!panelScreen) {
       drawShotAim(state);
       const sorted = [...state.players].sort((a, b) => a.y - b.y);
       for (const player of sorted) drawPlayer(state, player, frame);
@@ -1218,6 +1248,7 @@ export function createRenderer(canvas) {
     }
     drawScoreboard(state, world, view, screen);
     drawHookBanner(state);
+    if (!panelScreen) drawGarland(frame);
     if (screen !== SCREEN_SHOOTOUT) drawGoalBanner(state);
     if (screen === SCREEN_PLAY) {
       drawStyleToast(state);

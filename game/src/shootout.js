@@ -12,6 +12,13 @@ import { priceGoal } from './style.js';
 import { weatherById } from './weather.js';
 
 export const SHOOTOUT_PENS = 5;
+// Taker order by squad slot: the star (slot 4) takes the fifth
+// penalty, the one the festival remembers.
+export const TAKER_ORDER = [2, 3, 1, 5, 4, 6, 0];
+
+export function currentTaker(state, team) {
+  return CLUBS[state.clubIndex[team]].players[TAKER_ORDER[state.taken[team] % TAKER_ORDER.length]];
+}
 
 export function createShootout(random, options = {}) {
   const clubIndex = [options.clubHome ?? 0, options.clubAway ?? 1];
@@ -31,7 +38,6 @@ export function createShootout(random, options = {}) {
     lastPen: null,
     winner: null,
     suddenDeath: false,
-    takerSlot: [4, 4],
   };
 
   function zoneForAim(aim01) {
@@ -74,7 +80,7 @@ export function createShootout(random, options = {}) {
     const saved = inMouth && !skied && Math.abs(target - dive) < reach;
     const post = inMouth && !skied && !saved && Math.abs(Math.abs(target - 0.5) - 0.5) < 0.03;
     const goal = inMouth && !skied && !saved && !post;
-    const taker = CLUBS[state.clubIndex[team]].players[state.takerSlot[team] % 7];
+    const taker = currentTaker(state, team);
     let priced = { parts: [], total: 0 };
     if (goal) {
       priced = priceGoal(
@@ -91,7 +97,6 @@ export function createShootout(random, options = {}) {
       team, taker, zone, power, target, dive, goal, saved, post, skied,
       style: priced, round: Math.max(state.taken[0], state.taken[1]),
     };
-    state.takerSlot[team] = (state.takerSlot[team] + 1) % 7;
     state.phase = 'result';
     state.phaseT = 0;
     decide();
